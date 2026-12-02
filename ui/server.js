@@ -7,11 +7,15 @@ import Anthropic from '@anthropic-ai/sdk';
 import { canon } from '../src/canon.js';
 import { mandateDigest, signMandate, validateMandate, verifyMandate } from '../src/mandate.js';
 import { runAgent } from '../agent/run.js';
+import { createPlayground } from './playground.js';
 
 const COMPILE_MODEL = 'claude-opus-5-5';
 const DAY_MS = 24 * 3600e3;
 const SERVICES = { email: 'http://localhost:4001', crm: 'http://localhost:4002' };
 const UI_HTML = fileURLToPath(new URL('./index.html', import.meta.url));
+const PLAYGROUND_HTML = fileURLToPath(new URL('./playground.html', import.meta.url));
+const BRAND_CSS = fileURLToPath(new URL('../site/brand.css', import.meta.url));
+const MAX_BODY = 64 * 1024;
 
 const SYSTEM = `You compile one plain-English instruction into an authorization mandate for an AI support agent.
 The mandate is a closed schema. Use only the fields and values described here.
@@ -66,12 +70,18 @@ export function buildMandate(draft, keys, now = Date.now()) {
 const fingerprintOf = (signed) => mandateDigest(signed).split(':')[1].slice(0, 16);
 
 const readBody = (req) => new Promise((resolve, reject) => {
+  if (Number(req.headers['content-length']) > MAX_BODY) return reject(httpError(413, 'body too large'));
   const chunks = [];
-  req.on('data', c => chunks.push(c));
+  let size = 0;
+  req.on('data', c => { size += c.length; if (size <= MAX_BODY) chunks.push(c); });
   req.on('error', reject);
   req.on('end', () => {
-    try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); }
-    catch { reject(httpError(400, 'body must be JSON')); }
+    if (size > MAX_BODY) return reject(httpError(413, 'body too large'));
+    let body;
+    try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); }
+    catch { return reject(httpError(400, 'body must be JSON')); }
+    if (!isObj(body)) return reject(httpError(400, 'body must be a JSON object'));
+    resolve(body);
   });
 });
 
@@ -81,6 +91,7 @@ export function createUiServer({ port = 4000, dataDir = '.data' } = {}) {
   const userPriv = crypto.createPrivateKey(keys.user.priv);
   const agentPriv = crypto.createPrivateKey(keys.agent.priv);
   const client = new Anthropic();
+  const playground = createPlayground({ dataDir });
   const log = []; // every event since start, replayed to a page that connects or reconnects
   const clients = new Set();
   const emit = (ev) => {
@@ -198,6 +209,15 @@ export function createUiServer({ port = 4000, dataDir = '.data' } = {}) {
       if (req.method === 'GET' && pathname === '/') {
         return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(fs.readFileSync(UI_HTML));
       }
+      if (req.method === 'GET' && pathname === '/playground') {
+        return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(fs.readFileSync(PLAYGROUND_HTML));
+      }
+      if (req.method === 'GET' && pathname === '/brand.css') {
+        return res.writeHead(200, { 'content-type': 'text/css; charset=utf-8' }).end(fs.readFileSync(BRAND_CSS));
+      }
+      if (req.method === 'GET' && pathname === '/api/playground/state') return json(res, 200, playground.state());
+      const op = req.method === 'POST' && /^\/api\/playground\/(reset|act|revoke|verify|tamper)$/.exec(pathname)?.[1];
+      if (op) return json(res, 200, playground[op](await readBody(req)));
       if (req.method === 'GET' && pathname === '/mandate') {
         const signed = readSigned();
         return json(res, 200, signed ? { signed, fingerprint: fingerprintOf(signed), intent: readStored().intent ?? '' } : {});

@@ -4,30 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Writ</title>
+<link rel="stylesheet" href="/brand.css">
 <style>
   :root {
-    --bg: #0b0d12; --panel: #131720; --well: #090b10; --line: #2a3242;
-    --text: #f2f4f9; --muted: #9aa4ba; --accent: #8db4ff;
-    --allow: #3fd38f; --deny: #ff5a5f; --edit: #f5c451; --revoke: #f0a35e;
-    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --panel: var(--surface); --well: color-mix(in srgb, var(--bg) 70%, black); --line: color-mix(in srgb, var(--mist) 28%, var(--slate));
+    --muted: var(--text-2); --accent: var(--quill); --allow: var(--verified); --deny: var(--seal);
+    --edit: var(--amber); --revoke: var(--amber); --mono: var(--font-mono);
+    --deny-bg: color-mix(in srgb, var(--seal) 18%, var(--bg)); --deny-line: color-mix(in srgb, var(--seal) 55%, var(--bg));
+    --allow-line: color-mix(in srgb, var(--verified) 45%, var(--bg)); --revoke-line: color-mix(in srgb, var(--amber) 45%, var(--bg));
+    --edit-bg: color-mix(in srgb, var(--amber) 14%, var(--bg)); --row: color-mix(in srgb, var(--bg) 55%, var(--slate));
+    --tool-bg: color-mix(in srgb, var(--quill) 12%, var(--bg));
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    font: 16px/1.5 var(--font-ui); }
   main { max-width: 1120px; margin: 0 auto; padding: 32px 28px 72px; }
   h1 { margin: 0; font-size: 34px; letter-spacing: .01em; }
   .sub { margin: 2px 0 24px; color: var(--muted); font-size: 17px; }
   section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; margin-bottom: 18px; }
   h2 { margin: 0 0 16px; font-size: 28px; line-height: 1.15; font-weight: 750; display: flex; align-items: center; gap: 14px; }
-  h2 .n { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #0b1020;
+  h2 .n { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--ink);
     display: grid; place-items: center; font-size: 22px; font-weight: 800; }
   section.danger-s h2 .n { background: var(--revoke); }
   textarea { width: 100%; height: 84px; resize: none; background: var(--well); color: var(--text);
     border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font: inherit; font-size: 17px; }
-  textarea:focus, input.c:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  button { font: inherit; font-weight: 700; font-size: 16px; background: var(--accent); color: #0b1020; border: 0;
+  textarea:focus, input.c:focus, button:focus-visible, .col:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { font: inherit; font-weight: 700; font-size: 16px; background: var(--accent); color: var(--ink); border: 0;
     border-radius: 8px; padding: 10px 22px; cursor: pointer; min-width: 150px; }
-  button.danger { background: var(--deny); color: #1f0508; }
+  button.danger { background: var(--deny); color: var(--ink); }
   button:disabled { opacity: .35; cursor: default; }
   .row { display: flex; gap: 14px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
   .fp { font-family: var(--mono); font-size: 14px; color: var(--muted); min-height: 21px; }
@@ -43,8 +47,8 @@
   .constraint > span:first-child { color: var(--muted); font-family: var(--mono); font-size: 14px; min-width: 160px; }
   input.c { background: var(--well); color: var(--text); border: 1px solid var(--line); border-radius: 6px;
     padding: 6px 10px; font: 14px var(--mono); width: 240px; }
-  input.c.edited { border-color: var(--edit); box-shadow: 0 0 0 2px var(--edit); background: #231d0a; }
-  .tag { visibility: hidden; font-size: 12px; font-weight: 700; color: #1d1600; background: var(--edit); border-radius: 4px; padding: 1px 8px; }
+  input.c.edited { border-color: var(--edit); box-shadow: 0 0 0 2px var(--edit); background: var(--edit-bg); }
+  .tag { visibility: hidden; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--edit); border-radius: 4px; padding: 1px 8px; }
   .edited + .tag { visibility: visible; }
   .explain-h { margin: 16px 0 6px; font-size: 15px; font-weight: 700; color: var(--accent); }
   .explain-h:has(+ ul:empty) { visibility: hidden; }
@@ -55,36 +59,36 @@
   .count { display: flex; align-items: baseline; gap: 10px; padding: 6px 18px; border-radius: 10px; border: 2px solid var(--line); min-width: 150px; }
   .count b { font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
   .count span { font-size: 15px; font-weight: 800; letter-spacing: .06em; }
-  .count.allow { color: var(--allow); border-color: #1f6b4b; }
-  .count.deny { color: var(--deny); border-color: #8a2d31; }
-  .count.deny.hot { background: #3a1217; border-color: var(--deny); }
-  .count.revoke { color: var(--revoke); border-color: #7a4f2a; }
+  .count.allow { color: var(--allow); border-color: var(--allow-line); }
+  .count.deny { color: var(--deny); border-color: var(--deny-line); }
+  .count.deny.hot { background: var(--deny-bg); border-color: var(--deny); }
+  .count.revoke { color: var(--revoke); border-color: var(--revoke-line); }
   .timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .timeline > div { min-width: 0; }
   h3 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
   .col { background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 10px;
     height: 480px; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
   .col:empty::before { content: attr(data-empty); color: var(--muted); font-size: 15px; }
-  .entry { font-size: 14px; padding: 6px 10px; margin: 5px 0; border-radius: 6px; background: #121722; overflow-wrap: anywhere; }
+  .entry { font-size: 14px; padding: 6px 10px; margin: 5px 0; border-radius: 6px; background: var(--row); overflow-wrap: anywhere; }
   .entry.text { border: 6px solid transparent; background-clip: padding-box; padding: 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; font-size: 15px; }
   .entry.text.open { -webkit-line-clamp: unset; }
   .entry.tool, .entry.result { font-family: var(--mono); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 10px; }
-  .entry.tool { color: var(--accent); background: #101a2e; }
-  .entry.tool b { color: #cfe0ff; }
+  .entry.tool { color: var(--accent); background: var(--tool-bg); }
+  .entry.tool b { color: var(--text); }
   .entry.tool i { font-style: normal; color: var(--muted); }
   .entry.result { color: var(--muted); background: transparent; margin: 0 0 5px 18px; padding: 0 10px; }
-  .entry.result.bad { color: #ffd0d1; }
-  .entry.error { background: #3a1217; color: #ffd0d1; border-left: 6px solid var(--deny); font-weight: 600; }
+  .entry.result.bad { color: var(--text); }
+  .entry.error { background: var(--deny-bg); color: var(--text); border-left: 6px solid var(--deny); font-weight: 600; }
   .receipt { border-left: 4px solid var(--line); padding: 7px 10px; }
   .receipt.allow { border-left-color: var(--allow); }
   .receipt.revoke { border-left-color: var(--revoke); }
-  .receipt.deny { border-left: 8px solid var(--deny); background: #3a1217; box-shadow: inset 0 0 0 1px #8a2d31; padding: 10px 12px; }
+  .receipt.deny { border-left: 8px solid var(--deny); background: var(--deny-bg); box-shadow: inset 0 0 0 1px var(--deny-line); padding: 10px 12px; }
   .badge { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .08em; border-radius: 4px; padding: 1px 8px; margin-right: 8px; }
-  .allow .badge { background: var(--allow); color: #05210f; }
-  .deny .badge { background: var(--deny); color: #2b0508; font-size: 15px; padding: 2px 10px; }
-  .revoke .badge { background: var(--revoke); color: #2a1600; }
-  .pill { display: inline-block; font-family: var(--mono); font-size: 14px; font-weight: 700; color: #fff;
-    background: #b3262d; border: 1px solid var(--deny); border-radius: 999px; padding: 1px 12px; margin-left: 6px; }
+  .allow .badge { background: var(--allow); color: var(--ink); }
+  .deny .badge { background: var(--deny); color: var(--ink); font-size: 15px; padding: 2px 10px; }
+  .revoke .badge { background: var(--revoke); color: var(--ink); }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--ink);
+    background: var(--seal); border: 1px solid var(--deny); border-radius: 999px; padding: 1px 12px; margin-left: 6px; }
   .reason { font-size: 13px; margin-top: 4px; color: var(--text); font-family: var(--mono); overflow-wrap: anywhere; }
   .allow .reason { color: var(--muted); }
   .svc { font-weight: 600; }
@@ -137,8 +141,8 @@
       <div class="count revoke"><b id="n-revoke">0</b><span>REVOKE</span></div>
     </div>
     <div class="timeline">
-      <div><h3>Agent</h3><div class="col" id="agent" data-empty="The agent has not run yet."></div></div>
-      <div><h3>Services</h3><div class="col" id="receipts" data-empty="No receipts yet."></div></div>
+      <div><h3>Agent</h3><div class="col" id="agent" tabindex="0" aria-label="Agent activity log" data-empty="The agent has not run yet."></div></div>
+      <div><h3>Services</h3><div class="col" id="receipts" tabindex="0" aria-label="Service receipts log" data-empty="No receipts yet."></div></div>
     </div>
   </section>
 
