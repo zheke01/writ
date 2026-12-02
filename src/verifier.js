@@ -67,10 +67,10 @@ export function createVerifier({ type, location, trustedUserRaw, servicePrivateK
 
     const r = evaluate(mandate, { location, type, action, recipient }, counters, new Date());
     if (!r.allow) return deny(403, r.reason);
-    const totalKey = `${mandate.id}:${type}`;
-    counters.total[totalKey] = (counters.total[totalKey] ?? 0) + 1;
-    if (recipient) {
-      const k = `${totalKey}:${recipient.toLowerCase()}`;
+    if (action === 'send') { // only sends are metered (see policy.js)
+      const totalKey = `${mandate.id}:${type}`;
+      const k = `${totalKey}:${recipient?.toLowerCase()}`;
+      counters.total[totalKey] = (counters.total[totalKey] ?? 0) + 1;
       counters.perSubject[k] = (counters.perSubject[k] ?? 0) + 1;
     }
     return decide(true, 200, null);
@@ -84,6 +84,10 @@ export function createVerifier({ type, location, trustedUserRaw, servicePrivateK
     } catch {}
     if (!good) return { ok: false, reason: 'bad signature' };
     revoked.add(id);
+    appendReceipt(receiptsPath, {
+      mandate_digest: 'none', request_digest: contentDigest(Buffer.from(canon({ revoke: id }))),
+      decision: 'revoke', reason: `revoked ${id}`, service: type,
+    }, servicePrivateKey, serviceKeyRaw);
     return { ok: true, reason: null };
   }
 

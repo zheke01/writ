@@ -166,3 +166,15 @@ test('time_window: unparseable until fails closed', () => {
   m.authorization_details[0].constraints.time_window.until = 'not-a-date';
   assert.equal(evaluate(m, emailReq(), { total: {}, perSubject: {} }).clause, 'email.time_window');
 });
+
+test('list ignores recipient and caps; time_window still applies; send without recipient denies', () => {
+  const m = mandateFor(generate());
+  const full = { total: { 'm-1:email': 10 }, perSubject: {} };
+  assert.equal(evaluate(m, emailReq({ action: 'list', recipient: undefined }), full).allow, true);
+  const closed = { ...m.authorization_details[0].constraints, time_window: { until: new Date(Date.now() - 1000).toISOString() } };
+  const m2 = { ...m, authorization_details: [{ ...m.authorization_details[0], constraints: closed }] };
+  assert.equal(evaluate(m2, emailReq({ action: 'list', recipient: undefined }), { total: {}, perSubject: {} }).clause, 'email.time_window');
+  assert.equal(evaluate(m, emailReq({ recipient: undefined }), { total: {}, perSubject: {} }).clause, 'email.recipient_domain');
+  const noDomain = { ...m, authorization_details: [{ ...m.authorization_details[0], constraints: { max_per_subject: 1 } }] };
+  assert.equal(evaluate(noDomain, emailReq({ recipient: undefined }), { total: {}, perSubject: {} }).clause, 'email.max_per_subject');
+});

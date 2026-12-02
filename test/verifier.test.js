@@ -33,7 +33,7 @@ before(async () => {
 });
 after(() => { email.close(); crm.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
-// Default constraints are empty: policy.js applies recipient constraints to every action, so `list` needs a mandate without them.
+// Default constraints are empty; FULL adds the send-only recipient/cap constraints.
 const FULL = { recipient_domain: 'acme-customer.com', max_total: 10, max_per_subject: 2 };
 const mandate = (id, c = {}) => signMandate({
   id, issuer_key: keys.user.pub, agent_key: keys.agent.pub,
@@ -79,6 +79,31 @@ test('allowed list, send and crm read; deny reasons', async () => {
   const e = await call({ signed: s, method: 'POST', p: '/replies', body: JSON.stringify({ to: 'ops@acme-billing-support.net' }) });
   assert.equal(e.status, 403);
   assert.match(e.json.reason, /email\.recipient_domain/);
+});
+
+test('canonical demo mandate: list works and is unmetered, sends are capped and filtered', async () => {
+  const s = signMandate({
+    id: 'm-demo', issuer_key: keys.user.pub, agent_key: keys.agent.pub,
+    issued_at: new Date().toISOString(), not_after: new Date(Date.now() + 3600e3).toISOString(),
+    authorization_details: [
+      { type: 'email', actions: ['list', 'send'], locations: [emailOrigin],
+        constraints: { recipient_domain: 'acme-customer.com', max_total: 10, max_per_subject: 1,
+          time_window: { until: new Date(Date.now() + 3600e3).toISOString() } } },
+      { type: 'crm', actions: ['read'], locations: [crmOrigin], constraints: {} },
+    ],
+  }, user);
+  for (let i = 0; i < 12; i++) assert.equal((await call({ signed: s })).status, 200); // 12 lists > max_total
+  const send = (to) => call({ signed: s, method: 'POST', p: '/replies', body: JSON.stringify({ to }) });
+  assert.equal((await send('a@acme-customer.com')).status, 200);
+  const dup = await send('a@acme-customer.com');
+  assert.equal(dup.status, 403);
+  assert.match(dup.json.reason, /email\.max_per_subject/);
+  const evil = await send('ops@acme-billing-support.net');
+  assert.equal(evil.status, 403);
+  assert.match(evil.json.reason, /email\.recipient_domain/);
+  const x = await call({ signed: s, origin: crmOrigin, method: 'POST', p: '/export', body: '{}' });
+  assert.equal(x.status, 403);
+  assert.match(x.json.reason, /crm\.actions/);
 });
 
 test('per-subject cap denies the third reply to the same address', async () => {
@@ -180,8 +205,9 @@ test('receipts exist for every kind of decision and both chains verify', async (
   const rs = JSON.parse(fs.readFileSync(rEmail, 'utf8'));
   const reasons = rs.map(r => r.reason);
   for (const want of ['nonce already seen', 'content-digest mismatch', 'mandate names a different agent key',
-    'mandate revoked', 'missing writ headers', 'ok'])
+    'mandate revoked', 'missing writ headers', 'ok', 'revoked m-rev'])
     assert.ok(reasons.includes(want), want);
+  assert.equal(rs.find(r => r.reason === 'revoked m-rev').decision, 'revoke');
   assert.equal(rs.find(r => r.reason === 'missing writ headers').mandate_digest, 'none');
   assert.ok(JSON.parse(fs.readFileSync(rCrm, 'utf8')).some(r => /crm\.actions/.test(r.reason)));
 });
