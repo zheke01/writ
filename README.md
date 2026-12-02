@@ -216,3 +216,19 @@ docs/superpowers/    spec and plan
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+## Note on the public copy and deployment
+
+This repository (`Alem-AI-Hackathon/hack-1c029d51-bim`) is the official hackathon submission. All work was built and committed here first.
+
+Vercel could not be connected to this repository, because it belongs to the hackathon organization. So I made an identical copy in a public repository in my own workspace, [github.com/zheke01/writ](https://github.com/zheke01/writ), and deployed the website from it: **https://writ-xi.vercel.app**.
+
+- The two repositories hold the same commits and code; every commit is pushed to both.
+- The copy exists only to show publicly what Writ can do: a live website, and public links to the docs, verification evidence and review reports.
+- The website is deployed with the Vercel CLI from that same code. `vercel.json` publishes only `site/`.
+- The live sandbox on the website talks to `ui/public-playground.js` (`npm run playground:public`). That server runs on a single demo VM, behind a temporary tunnel. Its limits:
+  - Sandboxes are in memory, with up to 200 visitors and a 30-minute idle expiry.
+  - Requests are rate-limited to 60 per minute per IP.
+  - Every visitor gets throwaway keys.
+  - It makes no model calls.
+  - When the VM stops, the page falls back to "run it locally".
