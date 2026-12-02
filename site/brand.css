@@ -1,0 +1,27 @@
+/* Writ brand tokens — see docs/brand.md. Dark-first; light variants under [data-theme="light"]. */
+:root {
+  --ink: #0E1116;
+  --slate: #1A1F27;
+  --paper: #F5F0E6;
+  --mist: #8B93A1;
+  --seal: #E0533D;
+  --verified: #2FB37E;
+  --quill: #6E8BFF;
+  --amber: #F2B33D;
+  --bg: var(--ink);
+  --surface: var(--slate);
+  --text: var(--paper);
+  --text-2: var(--mist);
+  --font-display: Fraunces, Georgia, "Times New Roman", serif;
+  --font-ui: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+[data-theme="light"] {
+  --seal: #B8321F;
+  --verified: #1E7A55;
+  --quill: #3451D1;
+  --bg: var(--paper);
+  --surface: #FFFFFF;
+  --text: var(--ink);
+  --text-2: #4A5260;
+}
