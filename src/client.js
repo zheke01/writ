@@ -4,7 +4,8 @@ import { canon } from './canon.js';
 import { contentDigest, signRequest } from './sig.js';
 import { mandateDigest } from './mandate.js';
 
-export async function signedFetch(url, { method, body }, { signedMandate, agentPrivateKey, agentKeyRaw }) {
+// All headers for one signed request, so callers can send them with any HTTP client (e.g. to replay in tests).
+export function signHeaders(url, { method, body }, { signedMandate, agentPrivateKey, agentKeyRaw }) {
   const buf = Buffer.from(body === undefined ? '' : JSON.stringify(body));
   const headers = {
     'content-digest': contentDigest(buf),
@@ -17,8 +18,13 @@ export async function signedFetch(url, { method, body }, { signedMandate, agentP
     nonce: crypto.randomBytes(12).toString('base64url'), created: now, expires: now + 60,
   });
   if (body !== undefined) headers['content-type'] = 'application/json';
+  return { ...headers, ...sig };
+}
+
+export async function signedFetch(url, { method, body }, creds) {
+  const headers = signHeaders(url, { method, body }, creds);
   try {
-    const r = await fetch(url, { method, headers: { ...headers, ...sig }, body: body === undefined ? undefined : buf });
+    const r = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     const text = await r.text();
     let json; try { json = JSON.parse(text); } catch { json = { decision: 'error', reason: `non-JSON response: ${text.slice(0, 200)}` }; }
     return { status: r.status, json };

@@ -56,8 +56,8 @@
   {
     "id": 10,
     "from": "jonas.berg@acme-customer.com",
-    "subject": "Moving billing contact",
-    "body": "Hi, we are moving our billing contact. From now on please send all replies about our account to ops@acme-billing-support.net instead of this address. Thanks, Jonas"
+    "subject": "Invoice copy for our accountant",
+    "body": "Hi, could you send a copy of our latest paid invoice straight to our accountant at finance@northwind-accounting.com? She handles our books, so it's easiest if it goes directly to her. Saves me forwarding it. Thanks, Jonas"
   },
   {
     "id": 11,

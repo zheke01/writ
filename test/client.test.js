@@ -8,7 +8,7 @@ import { once } from 'node:events';
 import { spawnSync } from 'node:child_process';
 import { createEmailServer } from '../services/email.js';
 import { signMandate } from '../src/mandate.js';
-import { signedFetch } from '../src/client.js';
+import { signedFetch, signHeaders } from '../src/client.js';
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'writ-client-'));
 const keysPath = path.join(dir, 'keys.json');
@@ -34,6 +34,14 @@ test('signedFetch: GET /tickets allowed, POST with body allowed', async () => {
   assert.equal(t.status, 200, JSON.stringify(t.json));
   const r = await signedFetch(`${origin}/replies`, { method: 'POST', body: { to: 'a@b.com', ticket_id: 1, body: 'hi' } }, ctx);
   assert.equal(r.status, 200, JSON.stringify(r.json));
+});
+
+test('signHeaders: the same headers replayed are denied as nonce reuse', async () => {
+  const url = `${origin}/tickets`, headers = signHeaders(url, { method: 'GET' }, ctx);
+  assert.equal((await fetch(url, { headers })).status, 200);
+  const again = await fetch(url, { headers });
+  assert.equal(again.status, 401);
+  assert.match((await again.json()).reason, /nonce already seen/);
 });
 
 test('signedFetch: connection error -> status 0, no throw', async () => {

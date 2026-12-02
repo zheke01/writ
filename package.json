@@ -10,7 +10,8 @@
     "test": "node --test",
     "keys": "node scripts/keys.js",
     "mandate": "node scripts/demo-mandate.js",
-    "start": "node scripts/start.js"
+    "start": "node scripts/start.js",
+    "attack": "node scripts/attack.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0"
