@@ -178,3 +178,13 @@ test('list ignores recipient and caps; time_window still applies; send without r
   const noDomain = { ...m, authorization_details: [{ ...m.authorization_details[0], constraints: { max_per_subject: 1 } }] };
   assert.equal(evaluate(noDomain, emailReq({ recipient: undefined }), { total: {}, perSubject: {} }).clause, 'email.max_per_subject');
 });
+
+test('recipient must be one plain address: comma lists, display names and whitespace deny', () => {
+  const m = mandateFor(generate());
+  for (const recipient of ['evil@evil.io, a@acme-customer.com', 'a@acme-customer.com,evil@evil.io',
+    'Name <a@acme-customer.com>', ' a@acme-customer.com', 'a@acme-customer.com ', 'a b@acme-customer.com', 'a@acme-customer.com;b@evil.io']) {
+    const r = evaluate(m, emailReq({ recipient }), { total: {}, perSubject: {} });
+    assert.equal(r.clause, 'email.recipient_domain', recipient);
+    assert.match(r.reason, /is not a single address/);
+  }
+});

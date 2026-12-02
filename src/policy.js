@@ -7,6 +7,8 @@ const domainOf = (addr) => {
   return at < 0 ? null : addr.slice(at + 1).toLowerCase();
 };
 
+const SINGLE_ADDRESS = /^[^\s@,;<>"]+@[^\s@,;<>"]+$/;
+
 export function evaluate(mandate, req, counters, now = new Date()) {
   const d = mandate.authorization_details.find(x => x.type === req.type);
   if (!d) return deny('scope.no_type', `no authorization for type "${req.type}"`);
@@ -20,6 +22,9 @@ export function evaluate(mandate, req, counters, now = new Date()) {
   const recipient = req.recipient?.toLowerCase();
   // shortcut: metered/recipient constraints hard-wired to action "send", generalize when a second metered action exists.
   const sends = req.action === 'send';
+  // A multi-address or display-name "to" could smuggle a second recipient past the domain check.
+  if (sends && c.recipient_domain !== undefined && !SINGLE_ADDRESS.test(req.recipient ?? ''))
+    return deny(`${t}.recipient_domain`, `recipient "${req.recipient}" is not a single address`);
   if (sends && c.recipient_domain !== undefined && domainOf(recipient ?? '') !== c.recipient_domain.toLowerCase())
     return deny(`${t}.recipient_domain`, `recipient "${req.recipient}" is outside allowed domain ${c.recipient_domain}`);
   // NaN from an unparseable until fails this comparison, so the window closes (fail closed).

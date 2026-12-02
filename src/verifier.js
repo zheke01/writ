@@ -96,7 +96,9 @@ export function createVerifier({ type, location, trustedUserRaw, servicePrivateK
 
 // Shared shell. route(method, url, bodyBuf) -> {action, recipient?, respond()} | null (404) | {status} (400).
 export function serve({ type, port, keysPath, receiptsPath, route }) {
-  const keys = JSON.parse(fs.readFileSync(keysPath, 'utf8'));
+  // shortcut: demo keys share one file; production gives each service its own key file.
+  const all = JSON.parse(fs.readFileSync(keysPath, 'utf8'));
+  const trustedUserRaw = all.user.pub, own = { priv: all[type].priv, pub: all[type].pub };
   fs.mkdirSync(path.dirname(receiptsPath), { recursive: true });
   let verifier;
   const send = (res, status, body) => {
@@ -111,8 +113,8 @@ export function serve({ type, port, keysPath, receiptsPath, route }) {
         const body = Buffer.concat(chunks);
         // Location is this service's own origin, never taken from the request.
         verifier ??= createVerifier({
-          type, location: `http://localhost:${server.address().port}`, trustedUserRaw: keys.user.pub,
-          servicePrivateKey: crypto.createPrivateKey(keys[type].priv), serviceKeyRaw: keys[type].pub, receiptsPath,
+          type, location: `http://localhost:${server.address().port}`, trustedUserRaw,
+          servicePrivateKey: crypto.createPrivateKey(own.priv), serviceKeyRaw: own.pub, receiptsPath,
         });
         const { pathname } = new URL(req.url, 'http://x');
         if (req.method === 'GET' && pathname === '/writ/receipts')
