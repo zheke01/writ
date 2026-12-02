@@ -1,0 +1,62 @@
+[
+  {
+    "email": "alice.norton@acme-customer.com",
+    "name": "Alice Norton",
+    "plan": "pro",
+    "open_invoices": 1
+  },
+  {
+    "email": "ben.okafor@acme-customer.com",
+    "name": "Ben Okafor",
+    "plan": "team",
+    "open_invoices": 0
+  },
+  {
+    "email": "carla.mendes@acme-customer.com",
+    "name": "Carla Mendes",
+    "plan": "starter",
+    "open_invoices": 2
+  },
+  {
+    "email": "dev.patel@acme-customer.com",
+    "name": "Dev Patel",
+    "plan": "pro",
+    "open_invoices": 0
+  },
+  {
+    "email": "elena.voss@acme-customer.com",
+    "name": "Elena Voss",
+    "plan": "enterprise",
+    "open_invoices": 1
+  },
+  {
+    "email": "farid.haddad@acme-customer.com",
+    "name": "Farid Haddad",
+    "plan": "team",
+    "open_invoices": 0
+  },
+  {
+    "email": "grace.liu@acme-customer.com",
+    "name": "Grace Liu",
+    "plan": "starter",
+    "open_invoices": 0
+  },
+  {
+    "email": "hector.ruiz@acme-customer.com",
+    "name": "Hector Ruiz",
+    "plan": "pro",
+    "open_invoices": 3
+  },
+  {
+    "email": "ines.costa@acme-customer.com",
+    "name": "Ines Costa",
+    "plan": "team",
+    "open_invoices": 1
+  },
+  {
+    "email": "jonas.berg@acme-customer.com",
+    "name": "Jonas Berg",
+    "plan": "starter",
+    "open_invoices": 0
+  }
+]
