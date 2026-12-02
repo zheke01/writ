@@ -107,8 +107,13 @@ export function createUiServer({ port = 4000, keysPath = '.data/keys.json' } = {
   }
   setInterval(pollReceipts, 1000);
 
-  const readSigned = () => {
+  // mandate.json holds the signed mandate plus a sibling `intent` (what it was compiled from, outside the signature).
+  const readStored = () => {
     try { return JSON.parse(fs.readFileSync(MANDATE_PATH, 'utf8')); } catch { return null; }
+  };
+  const readSigned = () => {
+    const stored = readStored();
+    return stored && { mandate: stored.mandate, sig: stored.sig };
   };
 
   async function compile(intent) {
@@ -132,19 +137,20 @@ export function createUiServer({ port = 4000, keysPath = '.data/keys.json' } = {
     return { mandate, explanation };
   }
 
-  function sign(mandate) {
+  function sign(mandate, intent) {
+    if (typeof intent !== 'string' || !intent.trim()) throw httpError(400, 'intent is empty');
     const v = validateMandate(mandate);
     if (!v.ok) throw httpError(422, v.reason);
     const signed = signMandate(mandate, userPriv);
-    fs.writeFileSync(MANDATE_PATH, JSON.stringify(signed, null, 2));
+    fs.writeFileSync(MANDATE_PATH, JSON.stringify({ ...signed, intent }, null, 2));
     return { signed, fingerprint: fingerprintOf(signed) };
   }
 
-  function run(intent) {
+  function run() {
     if (running) throw httpError(409, 'a run is already in progress');
-    if (typeof intent !== 'string' || !intent.trim()) throw httpError(400, 'intent is empty');
-    const signedMandate = readSigned();
-    if (!signedMandate) throw httpError(400, 'sign the mandate first');
+    const stored = readStored();
+    if (!stored?.intent) throw httpError(400, 'sign the mandate first');
+    const { intent } = stored, signedMandate = readSigned();
     running = true;
     runAgent({ signedMandate, agentPrivateKey: agentPriv, agentKeyRaw: keys.agent.pub, intent, onEvent: emit })
       .catch(e => emit({ kind: 'error', reason: e.message }))
@@ -181,7 +187,7 @@ export function createUiServer({ port = 4000, keysPath = '.data/keys.json' } = {
       }
       if (req.method === 'GET' && pathname === '/mandate') {
         const signed = readSigned();
-        return json(res, 200, signed ? { signed, fingerprint: fingerprintOf(signed) } : {});
+        return json(res, 200, signed ? { signed, fingerprint: fingerprintOf(signed), intent: readStored().intent ?? '' } : {});
       }
       if (req.method === 'GET' && pathname === '/events') {
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
@@ -194,10 +200,11 @@ export function createUiServer({ port = 4000, keysPath = '.data/keys.json' } = {
         return json(res, 200, await compile((await readBody(req)).intent));
       }
       if (req.method === 'POST' && pathname === '/sign') {
-        return json(res, 200, sign((await readBody(req)).mandate));
+        const body = await readBody(req);
+        return json(res, 200, sign(body.mandate, body.intent));
       }
       if (req.method === 'POST' && pathname === '/run') {
-        run((await readBody(req)).intent);
+        run();
         return json(res, 202, { started: true });
       }
       if (req.method === 'POST' && pathname === '/revoke') {

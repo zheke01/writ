@@ -57,7 +57,8 @@ export async function runAgent({ signedMandate, agentPrivateKey, agentKeyRaw, in
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const keys = JSON.parse(fs.readFileSync('.data/keys.json', 'utf8'));
-  const signedMandate = JSON.parse(fs.readFileSync('.data/mandate.json', 'utf8'));
+  const { mandate, sig } = JSON.parse(fs.readFileSync('.data/mandate.json', 'utf8')); // ignore the stored intent
+  const signedMandate = { mandate, sig };
   const naive = process.argv.includes('--naive');
   const short = (v) => JSON.stringify(v).slice(0, 300);
   await runAgent({

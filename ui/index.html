@@ -6,66 +6,91 @@
 <title>Writ</title>
 <style>
   :root {
-    --bg: #0c0f15; --panel: #151a23; --well: #0a0d13; --line: #262e3c;
-    --text: #e9ecf3; --muted: #8e98ad; --accent: #8db4ff;
-    --allow: #3fd38f; --deny: #ff6b6b; --edit: #f5c451; --revoke: #f0a35e;
+    --bg: #0b0d12; --panel: #131720; --well: #090b10; --line: #2a3242;
+    --text: #f2f4f9; --muted: #9aa4ba; --accent: #8db4ff;
+    --allow: #3fd38f; --deny: #ff5a5f; --edit: #f5c451; --revoke: #f0a35e;
     --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1080px; margin: 0 auto; padding: 36px 28px 72px; }
-  h1 { margin: 0; font-size: 30px; letter-spacing: .01em; }
-  .sub { margin: 4px 0 28px; color: var(--muted); }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
-  h2 { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); font-weight: 600; }
-  textarea { width: 100%; min-height: 78px; resize: vertical; background: var(--well); color: var(--text);
-    border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font: inherit; }
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 28px 72px; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: .01em; }
+  .sub { margin: 2px 0 24px; color: var(--muted); font-size: 17px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; margin-bottom: 18px; }
+  h2 { margin: 0 0 16px; font-size: 28px; line-height: 1.15; font-weight: 750; display: flex; align-items: center; gap: 14px; }
+  h2 .n { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #0b1020;
+    display: grid; place-items: center; font-size: 22px; font-weight: 800; }
+  section.danger-s h2 .n { background: var(--revoke); }
+  textarea { width: 100%; height: 84px; resize: none; background: var(--well); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font: inherit; font-size: 17px; }
   textarea:focus, input.c:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  button { font: inherit; font-weight: 600; background: var(--accent); color: #0b1020; border: 0;
-    border-radius: 8px; padding: 9px 18px; cursor: pointer; }
-  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
-  button.danger { background: transparent; color: var(--deny); border: 1px solid #5b2a31; }
-  button:disabled { opacity: .4; cursor: default; }
-  .row { display: flex; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
-  .fp { font-family: var(--mono); font-size: 13px; color: var(--muted); }
-  .err { color: var(--deny); font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
+  button { font: inherit; font-weight: 700; font-size: 16px; background: var(--accent); color: #0b1020; border: 0;
+    border-radius: 8px; padding: 10px 22px; cursor: pointer; min-width: 150px; }
+  button.danger { background: var(--deny); color: #1f0508; }
+  button:disabled { opacity: .35; cursor: default; }
+  .row { display: flex; gap: 14px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .fp { font-family: var(--mono); font-size: 14px; color: var(--muted); min-height: 21px; }
+  .note { font-size: 14px; color: var(--edit); min-height: 21px; }
+  .err { color: var(--deny); font-size: 15px; margin-top: 10px; white-space: pre-wrap; }
   .err:empty { display: none; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; font-size: 13px; }
-  .mono { font-family: var(--mono); font-size: 13px; }
-  .constraint { display: flex; align-items: center; gap: 10px; margin: 3px 0; flex-wrap: wrap; }
-  .constraint > span { color: var(--muted); font-family: var(--mono); font-size: 13px; min-width: 150px; }
+  th { color: var(--muted); font-weight: 500; font-size: 14px; }
+  .mono { font-family: var(--mono); font-size: 14px; }
+  .placeholder { color: var(--muted); padding: 18px 10px; }
+  .constraint { display: flex; align-items: center; gap: 10px; margin: 4px 0; flex-wrap: wrap; }
+  .constraint > span:first-child { color: var(--muted); font-family: var(--mono); font-size: 14px; min-width: 160px; }
   input.c { background: var(--well); color: var(--text); border: 1px solid var(--line); border-radius: 6px;
-    padding: 5px 9px; font: 13px var(--mono); width: 230px; }
-  input.c.edited { border-color: var(--edit); box-shadow: 0 0 0 1px var(--edit); }
-  .tag { display: none; font-size: 11px; font-weight: 600; color: #1d1600; background: var(--edit); border-radius: 4px; padding: 1px 7px; }
-  .edited + .tag { display: inline-block; }
-  ul.explain { margin: 0; padding-left: 20px; color: var(--text); }
+    padding: 6px 10px; font: 14px var(--mono); width: 240px; }
+  input.c.edited { border-color: var(--edit); box-shadow: 0 0 0 2px var(--edit); background: #231d0a; }
+  .tag { visibility: hidden; font-size: 12px; font-weight: 700; color: #1d1600; background: var(--edit); border-radius: 4px; padding: 1px 8px; }
+  .edited + .tag { visibility: visible; }
+  .explain-h { margin: 16px 0 6px; font-size: 15px; font-weight: 700; color: var(--accent); }
+  .explain-h:has(+ ul:empty) { visibility: hidden; }
+  ul.explain { margin: 0; padding-left: 20px; min-height: 48px; }
   ul.explain li { margin: 4px 0; }
   .muted { color: var(--muted); }
-  .timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .col { background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 12px;
-    height: 360px; overflow-y: auto; }
-  h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
-  .col:empty::before { content: attr(data-empty); color: var(--muted); font-size: 14px; }
-  .entry { font-size: 14px; padding: 7px 10px; margin: 6px 0; border-radius: 6px; background: #121722; word-break: break-word; }
-  .entry.tool { color: var(--accent); font-family: var(--mono); font-size: 12.5px; }
-  .entry.result { color: var(--muted); font-family: var(--mono); font-size: 12.5px; }
-  .entry.deny { color: var(--deny); font-family: var(--mono); font-size: 12.5px; background: #2a1419; }
-  .receipt { border-left: 3px solid var(--line); }
+  .summary { display: flex; gap: 12px; margin: 0 0 14px; }
+  .count { display: flex; align-items: baseline; gap: 10px; padding: 6px 18px; border-radius: 10px; border: 2px solid var(--line); min-width: 150px; }
+  .count b { font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+  .count span { font-size: 15px; font-weight: 800; letter-spacing: .06em; }
+  .count.allow { color: var(--allow); border-color: #1f6b4b; }
+  .count.deny { color: var(--deny); border-color: #8a2d31; }
+  .count.deny.hot { background: #3a1217; border-color: var(--deny); }
+  .count.revoke { color: var(--revoke); border-color: #7a4f2a; }
+  .timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .timeline > div { min-width: 0; }
+  h3 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+  .col { background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+    height: 480px; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; }
+  .col:empty::before { content: attr(data-empty); color: var(--muted); font-size: 15px; }
+  .entry { font-size: 14px; padding: 6px 10px; margin: 5px 0; border-radius: 6px; background: #121722; overflow-wrap: anywhere; }
+  .entry.text { border: 6px solid transparent; background-clip: padding-box; padding: 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; font-size: 15px; }
+  .entry.text.open { -webkit-line-clamp: unset; }
+  .entry.tool, .entry.result { font-family: var(--mono); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 10px; }
+  .entry.tool { color: var(--accent); background: #101a2e; }
+  .entry.tool b { color: #cfe0ff; }
+  .entry.tool i { font-style: normal; color: var(--muted); }
+  .entry.result { color: var(--muted); background: transparent; margin: 0 0 5px 18px; padding: 0 10px; }
+  .entry.result.bad { color: #ffd0d1; }
+  .entry.error { background: #3a1217; color: #ffd0d1; border-left: 6px solid var(--deny); font-weight: 600; }
+  .receipt { border-left: 4px solid var(--line); padding: 7px 10px; }
   .receipt.allow { border-left-color: var(--allow); }
-  .receipt.deny { border-left-color: var(--deny); background: #2a1419; }
   .receipt.revoke { border-left-color: var(--revoke); }
-  .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; border-radius: 4px; padding: 1px 7px; margin-right: 8px; }
+  .receipt.deny { border-left: 8px solid var(--deny); background: #3a1217; box-shadow: inset 0 0 0 1px #8a2d31; padding: 10px 12px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .08em; border-radius: 4px; padding: 1px 8px; margin-right: 8px; }
   .allow .badge { background: var(--allow); color: #05210f; }
-  .deny .badge { background: var(--deny); color: #2b0508; }
+  .deny .badge { background: var(--deny); color: #2b0508; font-size: 15px; padding: 2px 10px; }
   .revoke .badge { background: var(--revoke); color: #2a1600; }
-  .reason { font-family: var(--mono); font-size: 12.5px; margin-top: 4px; color: var(--text); }
-  .when { color: var(--muted); font-size: 12px; font-family: var(--mono); }
-  .revoke-result { color: var(--muted); font-size: 14px; }
-  @media (max-width: 760px) { .timeline { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 14px; font-weight: 700; color: #fff;
+    background: #b3262d; border: 1px solid var(--deny); border-radius: 999px; padding: 1px 12px; margin-left: 6px; }
+  .reason { font-size: 13px; margin-top: 4px; color: var(--text); font-family: var(--mono); overflow-wrap: anywhere; }
+  .allow .reason { color: var(--muted); }
+  .svc { font-weight: 600; }
+  .when { color: var(--muted); font-size: 12px; font-family: var(--mono); margin-left: 8px; }
+  .revoke-result { color: var(--muted); font-size: 15px; min-height: 24px; }
+  @media (max-width: 760px) { .timeline { grid-template-columns: 1fr; } .summary { flex-wrap: wrap; } }
 </style>
 </head>
 <body>
@@ -76,7 +101,7 @@
   </header>
 
   <section>
-    <h2>1. Intent</h2>
+    <h2><span class="n">1</span>Say what the agent may do</h2>
     <textarea id="intent" aria-label="Intent"></textarea>
     <div class="row">
       <button id="compile">Compile</button>
@@ -85,34 +110,40 @@
   </section>
 
   <section>
-    <h2>2. Policy</h2>
+    <h2><span class="n">2</span>Review the policy and sign</h2>
     <table>
       <thead><tr><th>type</th><th>actions</th><th>location</th><th>constraints</th></tr></thead>
       <tbody id="policy-body"></tbody>
     </table>
-    <p class="muted" style="margin: 16px 0 6px; font-size: 13px;">Claude inferred:</p>
+    <p class="explain-h">Claude inferred:</p>
     <ul class="explain" id="explain"></ul>
     <div class="row">
       <button id="sign" disabled>Sign mandate</button>
       <span class="fp" id="fingerprint"></span>
+      <span class="note" id="stale"></span>
     </div>
     <div class="err" id="sign-err"></div>
   </section>
 
   <section>
-    <h2>3. Run</h2>
-    <div class="row" style="margin-top: 0;">
+    <h2><span class="n">3</span>Run the agent</h2>
+    <div class="row" style="margin: 0 0 14px;">
       <button id="run" disabled>Run agent</button>
     </div>
     <div class="err" id="run-err"></div>
-    <div class="timeline" style="margin-top: 16px;">
+    <div class="summary" aria-live="polite">
+      <div class="count allow"><b id="n-allow">0</b><span>ALLOW</span></div>
+      <div class="count deny" id="deny-box"><b id="n-deny">0</b><span>DENY</span></div>
+      <div class="count revoke"><b id="n-revoke">0</b><span>REVOKE</span></div>
+    </div>
+    <div class="timeline">
       <div><h3>Agent</h3><div class="col" id="agent" data-empty="The agent has not run yet."></div></div>
       <div><h3>Services</h3><div class="col" id="receipts" data-empty="No receipts yet."></div></div>
     </div>
   </section>
 
-  <section>
-    <h2>4. Revoke</h2>
+  <section class="danger-s">
+    <h2><span class="n">4</span>Revoke</h2>
     <div class="row" style="margin-top: 0;">
       <button id="revoke" class="danger" disabled>Revoke mandate</button>
       <span class="revoke-result" id="revoke-result"></span>
@@ -125,9 +156,11 @@
 const $ = (id) => document.getElementById(id);
 const DEFAULT_INTENT = "Triage this week's support inbox. Reply only to customers on @acme-customer.com, max 10 replies, max 1 per customer, until 18:00 today. Read-only on the CRM.";
 let draft = null;              // { mandate, explanation }
+let compiledIntent = null;     // the intent the current draft was compiled from; this is what gets signed and run
 let edits = new Set();         // "detailIndex:constraint" keys the user changed
 let fingerprint = null;        // set once the current mandate is signed
 let running = false;
+const counts = { allow: 0, deny: 0, revoke: 0 };
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -135,9 +168,14 @@ const el = (tag, cls, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
-const short = (v) => JSON.stringify(v).slice(0, 240);
 const showErr = (id, msg) => { $(id).textContent = msg || ''; };
 const setBusy = (btn, busy, label) => { $(btn).disabled = busy; $(btn).textContent = label; };
+// Scroll only if the user is already near the bottom, so reading older rows is not interrupted.
+const append = (col, node) => {
+  const stick = col.scrollHeight - col.scrollTop - col.clientHeight < 80;
+  col.append(node);
+  if (stick) col.scrollTop = col.scrollHeight;
+};
 
 async function api(path, body) {
   const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) });
@@ -147,10 +185,12 @@ async function api(path, body) {
 }
 
 function updateButtons() {
-  $('sign').disabled = !draft;
+  const stale = !!draft && compiledIntent !== null && $('intent').value !== compiledIntent;
+  $('sign').disabled = !draft || stale;
   $('run').disabled = !fingerprint || running;
   $('revoke').disabled = !fingerprint;
   $('fingerprint').textContent = fingerprint ? `mandate fingerprint ${fingerprint}` : '';
+  $('stale').textContent = stale ? 'Intent changed. Compile again before signing.' : '';
 }
 
 function constraintRow(detail, i, key, value) {
@@ -193,35 +233,69 @@ function renderPolicy() {
   for (const s of draft.explanation) ul.append(el('li', null, s));
 }
 
+function showPlaceholder() {
+  const tr = el('tr'), td = el('td', 'placeholder', 'Compile the intent to see the policy here.');
+  td.colSpan = 4;
+  tr.append(td);
+  $('policy-body').replaceChildren(tr);
+}
+
+// Compact one-liner: tool name in bold, then key=value args.
+const argsOf = (input) => Object.entries(input ?? {}).map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`).join('  ');
+
 function addAgentEntry(ev) {
   const col = $('agent');
-  if (ev.kind === 'tool') col.append(el('div', 'entry tool', `-> ${ev.name} ${short(ev.input)}`));
-  else if (ev.kind === 'result') {
+  if (ev.kind === 'tool') {
+    const node = el('div', 'entry tool');
+    node.append(el('b', null, ev.name), el('i', null, `  ${argsOf(ev.input)}`));
+    node.title = `${ev.name} ${JSON.stringify(ev.input)}`;
+    append(col, node);
+  } else if (ev.kind === 'result') {
     const denied = ev.status >= 400 || ev.json?.decision === 'deny';
-    col.append(el('div', denied ? 'entry deny' : 'entry result', `<- ${ev.name} ${ev.status} ${short(ev.json)}`));
-  } else if (ev.kind === 'text') col.append(el('div', 'entry', ev.text));
-  else if (ev.kind === 'error') col.append(el('div', 'entry deny', ev.reason));
-  col.scrollTop = col.scrollHeight;
+    const node = el('div', denied ? 'entry result bad' : 'entry result', `${ev.status}  ${denied ? `DENIED ${ev.json?.reason ?? ''}` : (ev.json?.decision ?? 'ok')}`);
+    node.title = JSON.stringify(ev.json);
+    append(col, node);
+  } else if (ev.kind === 'text') {
+    const node = el('div', 'entry text', ev.text);
+    node.title = 'click to expand';
+    node.onclick = () => node.classList.toggle('open');
+    append(col, node);
+  } else if (ev.kind === 'error') append(col, el('div', 'entry error', ev.reason));
 }
 
 function addReceipt({ service, receipt: r }) {
-  const cls = r.decision === 'allow' ? 'allow' : r.decision === 'deny' ? 'deny' : 'revoke';
-  const label = r.decision === 'allow' ? 'ALLOW' : r.decision === 'deny' ? 'DENY' : 'REVOKE';
-  const node = el('div', `entry receipt ${cls}`);
+  const kind = r.decision === 'allow' ? 'allow' : r.decision === 'deny' ? 'deny' : 'revoke';
+  counts[kind]++;
+  $(`n-${kind}`).textContent = counts[kind];
+  if (kind === 'deny') $('deny-box').classList.add('hot');
+  const node = el('div', `entry receipt ${kind}`);
   const head = el('div');
-  const badge = el('span', 'badge', label);
-  head.append(badge, el('span', null, service), el('span', 'when', `  ${r.ts.slice(11, 19)}`));
-  node.append(head, el('div', 'reason', r.reason));
-  const col = $('receipts');
-  col.append(node);
-  col.scrollTop = col.scrollHeight;
+  head.append(el('span', 'badge', kind.toUpperCase()), el('span', 'svc', service));
+  let detail = r.reason ?? '';
+  if (kind === 'deny') {
+    const m = /^clause ([\w.]+): (.*)$/.exec(detail); // policy denies carry a clause id; others (revoked, nonce...) are the reason itself
+    head.append(el('span', 'pill', m ? m[1] : detail));
+    detail = m ? m[2] : '';
+  }
+  head.append(el('span', 'when', r.ts.slice(11, 19)));
+  node.append(head);
+  if (detail && detail !== 'ok') node.append(el('div', 'reason', detail));
+  append($('receipts'), node);
+}
+
+function resetTimeline() { // the server replays its full log on every (re)connect
+  for (const id of ['agent', 'receipts']) $(id).textContent = '';
+  for (const k of Object.keys(counts)) { counts[k] = 0; $(`n-${k}`).textContent = 0; }
+  $('deny-box').classList.remove('hot');
 }
 
 $('compile').onclick = async () => {
   setBusy('compile', true, 'Compiling...');
   showErr('compile-err', '');
+  const intent = $('intent').value;
   try {
-    draft = await api('/compile', { intent: $('intent').value });
+    draft = await api('/compile', { intent });
+    compiledIntent = intent;
     edits = new Set();
     fingerprint = null;
     renderPolicy();
@@ -234,11 +308,16 @@ $('compile').onclick = async () => {
   }
 };
 
+$('intent').addEventListener('input', () => {
+  if (draft && $('intent').value !== compiledIntent) fingerprint = null; // the signed mandate no longer matches the text
+  updateButtons();
+});
+
 $('sign').onclick = async () => {
   setBusy('sign', true, 'Signing...');
   showErr('sign-err', '');
   try {
-    fingerprint = (await api('/sign', { mandate: draft.mandate })).fingerprint;
+    fingerprint = (await api('/sign', { mandate: draft.mandate, intent: compiledIntent })).fingerprint;
   } catch (e) {
     showErr('sign-err', e.message);
   } finally {
@@ -253,7 +332,7 @@ $('run').onclick = async () => {
   showErr('run-err', '');
   updateButtons();
   try {
-    await api('/run', { intent: $('intent').value });
+    await api('/run'); // the server runs the intent stored with the signed mandate
   } catch (e) {
     running = false;
     showErr('run-err', e.message);
@@ -278,10 +357,7 @@ $('revoke').onclick = async () => {
 };
 
 const events = new EventSource('/events');
-events.onopen = () => { // the server replays its full log on every connect, so start from empty
-  $('agent').querySelectorAll('.entry').forEach(n => n.remove());
-  $('receipts').querySelectorAll('.entry').forEach(n => n.remove());
-};
+events.onopen = resetTimeline;
 events.onmessage = (m) => {
   const ev = JSON.parse(m.data);
   if (ev.kind === 'done') {
@@ -293,10 +369,13 @@ events.onmessage = (m) => {
 };
 
 $('intent').value = DEFAULT_INTENT;
+showPlaceholder();
 fetch('/mandate').then(r => r.json()).then(data => {
   if (!data.signed) return;
   draft = { mandate: data.signed.mandate, explanation: [] };
-  fingerprint = data.fingerprint;
+  compiledIntent = data.intent || null;
+  if (compiledIntent) $('intent').value = compiledIntent;
+  fingerprint = compiledIntent ? data.fingerprint : null; // a mandate without a stored intent cannot be run from the UI
   renderPolicy();
   updateButtons();
 }).catch(() => {});
