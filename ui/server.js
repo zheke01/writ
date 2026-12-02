@@ -5,13 +5,12 @@ import http from 'node:http';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import { canon } from '../src/canon.js';
-import { mandateDigest, signMandate, validateMandate } from '../src/mandate.js';
+import { mandateDigest, signMandate, validateMandate, verifyMandate } from '../src/mandate.js';
 import { runAgent } from '../agent/run.js';
 
 const COMPILE_MODEL = 'claude-opus-5-5';
 const DAY_MS = 24 * 3600e3;
 const SERVICES = { email: 'http://localhost:4001', crm: 'http://localhost:4002' };
-const MANDATE_PATH = '.data/mandate.json';
 const UI_HTML = fileURLToPath(new URL('./index.html', import.meta.url));
 
 const SYSTEM = `You compile one plain-English instruction into an authorization mandate for an AI support agent.
@@ -76,7 +75,8 @@ const readBody = (req) => new Promise((resolve, reject) => {
   });
 });
 
-export function createUiServer({ port = 4000, keysPath = '.data/keys.json' } = {}) {
+export function createUiServer({ port = 4000, dataDir = '.data' } = {}) {
+  const keysPath = `${dataDir}/keys.json`, MANDATE_PATH = `${dataDir}/mandate.json`;
   const keys = JSON.parse(fs.readFileSync(keysPath, 'utf8'));
   const userPriv = crypto.createPrivateKey(keys.user.priv);
   const agentPriv = crypto.createPrivateKey(keys.agent.priv);
@@ -105,7 +105,7 @@ export function createUiServer({ port = 4000, keysPath = '.data/keys.json' } = {
       }
     }
   }
-  setInterval(pollReceipts, 1000);
+  setInterval(pollReceipts, 1000).unref();
 
   // mandate.json holds the signed mandate plus a sibling `intent` (what it was compiled from, outside the signature).
   const readStored = () => {
@@ -137,11 +137,16 @@ export function createUiServer({ port = 4000, keysPath = '.data/keys.json' } = {
     return { mandate, explanation };
   }
 
-  function sign(mandate, intent) {
+  // Only grants and expiry come from the caller; id, keys and issue time are rebuilt here.
+  function sign(draft, intent) {
     if (typeof intent !== 'string' || !intent.trim()) throw httpError(400, 'intent is empty');
+    if (!isObj(draft)) throw httpError(400, 'mandate must be an object');
+    const mandate = buildMandate({ authorization_details: draft.authorization_details, not_after: draft.not_after }, keys);
     const v = validateMandate(mandate);
     if (!v.ok) throw httpError(422, v.reason);
     const signed = signMandate(mandate, userPriv);
+    const c = verifyMandate(signed, keys.user.pub); // clock-bound expiry, same check the services apply
+    if (!c.ok) throw httpError(422, c.reason);
     fs.writeFileSync(MANDATE_PATH, JSON.stringify({ ...signed, intent }, null, 2));
     return { signed, fingerprint: fingerprintOf(signed) };
   }
@@ -180,8 +185,16 @@ export function createUiServer({ port = 4000, keysPath = '.data/keys.json' } = {
   const json = (res, status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
 
   const server = http.createServer(async (req, res) => {
-    const { pathname } = new URL(req.url, 'http://x');
     try {
+      let pathname;
+      try { ({ pathname } = new URL(req.url, 'http://x')); } catch { throw httpError(400, 'bad url'); }
+      const { port: p } = server.address();
+      const hosts = [`localhost:${p}`, `127.0.0.1:${p}`];
+      if (!hosts.includes(req.headers.host)) throw httpError(403, 'bad host');
+      if (req.method === 'POST') {
+        if (req.headers.origin !== undefined && !hosts.some(h => req.headers.origin === `http://${h}`)) throw httpError(403, 'bad origin');
+        if (!(req.headers['content-type'] ?? '').startsWith('application/json')) throw httpError(403, 'content-type must be application/json');
+      }
       if (req.method === 'GET' && pathname === '/') {
         return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(fs.readFileSync(UI_HTML));
       }
@@ -213,7 +226,8 @@ export function createUiServer({ port = 4000, keysPath = '.data/keys.json' } = {
       return json(res, 404, { error: 'not found' });
     } catch (e) {
       if (!e.status) console.error(e);
-      json(res, e.status ?? 500, { error: e.message });
+      if (!res.headersSent) json(res, e.status ?? 500, { error: e.message });
+      else res.end();
     }
   });
   return server.listen(port);

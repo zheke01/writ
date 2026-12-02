@@ -54,7 +54,7 @@ node agent/run.js          # terminal 3, Sonnet runs the triage loop (needs ANTH
 
 `npm run mandate` needs `.data/keys.json` first (`npm run keys`). The mandate it writes has no stored `intent`, so the UI cannot run it: the UI treats it as unsigned, and `POST /run` returns 400 `sign the mandate first`. To run from the UI, sign through the UI. `agent/run.js` does not read the stored intent. It uses its own fixed triage instruction, so it works with this mandate. `npm run attack` also works with it, with the services running. `agent/run.js --naive` is covered in the honest notes below.
 
-Tests: `npm test` runs 57 tests with `node:test`. All pass.
+Tests: `npm test` runs 66 tests with `node:test`. All pass.
 
 ## What each check proves
 
@@ -66,7 +66,7 @@ Each row is a denial reason a service can return. Reasons with a `clause` prefix
 | `content-digest mismatch` | Verifier: `content-digest` covers the body | Body changed after the agent signed it |
 | `mandate names a different agent key` | Verifier: `keyid` equals the mandate's `agent_key` | Stolen mandate used with another key |
 | `mandate revoked` | Verifier: revocation list | Use after the user revokes the mandate |
-| `mandate expired` | Mandate: `not_after` (at most 24h after issue) | Use after the mandate's lifetime |
+| `mandate expired` | Mandate: `not_after` (at most 24h after issue, checked against the clock) | Use after the mandate's lifetime |
 | `clause <type>.actions` (e.g. `clause crm.actions`) | `actions` list | An action that is not granted, such as a CRM export under a read-only scope |
 | `clause email.recipient_domain` | `recipient_domain` | Reply to an address outside the domain. Multi-address `to` and display names are denied too |
 | `clause email.max_per_subject` | `max_per_subject` | A second reply to the same customer. This is per customer, not per message |
@@ -93,6 +93,7 @@ This is not a full RFC 9421 or RFC 9396 (RAR) implementation. We make no interop
 - The model may still decide badly within scope. A reply to the wrong customer inside the allowed domain and caps is allowed.
 - Nonces, counters and revocations are in memory per service. A restart resets replay protection and the send counters.
 - The demo keys share one file, `.data/keys.json`.
+- The UI on port 4000 has no login. It accepts only localhost Host, localhost Origin and JSON POSTs, but any local process can still make it sign.
 - `writ verify` trusts the service key embedded in each receipt file. It does no key pinning, and it cannot detect truncation of the tail of the chain.
 - Revocation is pushed, not polled. A service that misses the push keeps honoring the mandate until it expires.
 

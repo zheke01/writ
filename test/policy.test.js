@@ -188,3 +188,23 @@ test('recipient must be one plain address: comma lists, display names and whites
     assert.match(r.reason, /is not a single address/);
   }
 });
+
+test('verify: issued_at in 2099 is denied even within a 24h span', () => {
+  const userKeys = generate();
+  const m = mandateFor(userKeys, {
+    issued_at: '2099-01-01T00:00:00.000Z', not_after: '2099-01-01T23:00:00.000Z',
+  });
+  const r = verifyMandate(signMandate(m, userKeys.privateKey), rawPublic(userKeys.publicKey));
+  assert.deepEqual([r.ok, r.reason], [false, 'mandate issued in the future']);
+});
+
+test('verify: not_after 25h ahead is denied, 23h ahead passes; now is injectable', () => {
+  const userKeys = generate();
+  const now = Date.now();
+  const at = (h) => mandateFor(userKeys, { not_after: new Date(now + h * HOUR).toISOString() });
+  const pub = rawPublic(userKeys.publicKey);
+  assert.equal(verifyMandate(signMandate(at(25), userKeys.privateKey), pub).ok, false);
+  assert.equal(verifyMandate(signMandate(at(23), userKeys.privateKey), pub).ok, true);
+  // a clock a day later sees the 23h mandate as expired
+  assert.equal(verifyMandate(signMandate(at(23), userKeys.privateKey), pub, now + DAY).reason, 'mandate expired');
+});

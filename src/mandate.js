@@ -9,6 +9,7 @@ const DETAIL = ['type', 'actions', 'locations', 'constraints'];
 const CONSTRAINT = ['recipient_domain', 'max_total', 'max_per_subject', 'time_window'];
 const CONSTRAINT_TYPES = { recipient_domain: 'string', max_total: 'number', max_per_subject: 'number' };
 const DAY_MS = 24 * 3600e3;
+const SKEW_MS = 60e3;
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const strArr = (v) => Array.isArray(v) && v.every(x => typeof x === 'string');
@@ -54,7 +55,7 @@ export function validateMandate(m) {
 export const signMandate = (mandate, userPrivateKey) =>
   ({ mandate, sig: crypto.sign(null, Buffer.from(canon(mandate)), userPrivateKey).toString('base64') });
 
-export function verifyMandate({ mandate, sig }, trustedUserRaw) {
+export function verifyMandate({ mandate, sig }, trustedUserRaw, now = Date.now()) {
   if (!isObj(mandate) || mandate.issuer_key !== trustedUserRaw) return { ok: false, reason: 'untrusted issuer' };
   let good = false;
   try {
@@ -63,7 +64,9 @@ export function verifyMandate({ mandate, sig }, trustedUserRaw) {
   if (!good) return { ok: false, reason: 'bad signature' };
   const v = validateMandate(mandate);
   if (!v.ok) return { ok: false, reason: v.reason };
-  if (!(Date.now() < Date.parse(mandate.not_after))) return { ok: false, reason: 'mandate expired' };
+  if (!(Date.parse(mandate.issued_at) <= now + SKEW_MS)) return { ok: false, reason: 'mandate issued in the future' };
+  if (!(Date.parse(mandate.not_after) <= now + DAY_MS + SKEW_MS)) return { ok: false, reason: 'mandate not_after too far in future' };
+  if (!(now < Date.parse(mandate.not_after))) return { ok: false, reason: 'mandate expired' };
   return { ok: true, reason: null };
 }
 
