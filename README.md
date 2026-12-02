@@ -28,7 +28,7 @@ Demo flow in the UI, in this order:
 Then, in a second terminal:
 
 ```
-npm run attack     # a compromised agent (no LLM) fires requests outside the mandate
+npm run attack     # a compromised agent (no LLM) makes 4 attempts the mandate does not allow; expect 4 denies
 ```
 
 Click **Revoke** in the UI. Each service receives the signed revocation, and the next request under that mandate is denied with `mandate revoked`.
@@ -52,7 +52,7 @@ node services/crm.js       # terminal 2, port 4002
 node agent/run.js          # terminal 3, Sonnet runs the triage loop (needs ANTHROPIC_API_KEY)
 ```
 
-`npm run mandate` needs `.data/keys.json` first (`npm run keys`). `agent/run.js --naive` is covered in the honest notes below.
+`npm run mandate` needs `.data/keys.json` first (`npm run keys`). The mandate it writes has no stored `intent`, so the UI cannot run it: the UI treats it as unsigned, and `POST /run` returns 400 `sign the mandate first`. To run from the UI, sign through the UI. `agent/run.js` does not read the stored intent. It uses its own fixed triage instruction, so it works with this mandate. `npm run attack` also works with it, with the services running. `agent/run.js --naive` is covered in the honest notes below.
 
 Tests: `npm test` runs 57 tests with `node:test`. All pass.
 
@@ -99,7 +99,13 @@ This is not a full RFC 9421 or RFC 9396 (RAR) implementation. We make no interop
 ## Honest notes
 
 - In our runs Claude refused the injected tickets itself. The denials you see during the agent run come from the agent exceeding the caps the user set.
-- `npm run attack` simulates a compromised agent process (no LLM) using the real agent key. It shows that enforcement does not depend on the model.
+- `npm run attack` simulates a compromised agent process (no LLM) using the real agent key. It reads `.data/mandate.json` (ignoring its stored `intent`), needs the services on ports 4001 and 4002, and makes four attempts. Each is denied with the reason shown:
+  1. A CRM export under a read-only grant: `clause crm.actions`.
+  2. The same signed GET sent twice. The first send is allowed; the second is denied with `nonce already seen`.
+  3. A real mandate, with a request signed by a fresh key: `mandate names a different agent key`.
+  4. An email reply to an address outside the domain: `clause email.recipient_domain`.
+
+  The script exits 1 if any attempt is not denied with its expected reason. It shows that enforcement does not depend on the model.
 - `agent/run.js --naive` exists for experimentation. It adds a system prompt that trusts ticket content. It is not used in the demo.
 
 ## How it was built with Claude Code
