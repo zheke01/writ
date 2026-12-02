@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Writ seal">
+  <circle cx="24" cy="24" r="23" fill="#E0533D"/>
+  <circle cx="24" cy="24" r="19" fill="none" stroke="#B8321F" stroke-width="1.5"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">
+    <path d="M9 17.8 14 31.8 19 20.8 24 31.8 38 15.8" stroke="#B8321F"/>
+    <path d="M9 16.5 14 30.5 19 19.5 24 30.5 38 14.5" stroke="#F5F0E6"/>
+  </g>
+</svg>
