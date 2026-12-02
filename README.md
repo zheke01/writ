@@ -1,12 +1,67 @@
-# Writ
+<p align="center">
+  <img src="site/assets/logo.svg" width="96" alt="Writ logo">
+</p>
 
-**Payments got signed mandates. Your email API didn't.**
+# writ
 
-Writ is signed mandates for AI agents. You state an intent in one sentence; Claude compiles it into a closed-schema policy (a mandate) that you sign. The agent signs every request it makes, and each service (email, CRM) verifies that request locally with public keys only, writing a hash-chained, signed receipt for every allow and every deny. There is no Writ server and no model in the decision path.
+**Signed mandates for AI agents.**
+
+Your agent can do anything you can. Writ proves what you allowed.
+
+<p align="center">
+
+[Quick Start](#try-it-in-60-seconds) · [Playground](#try-it-in-60-seconds) · [Website](site/index.html) · [Docs](#docs) · [Security](SECURITY.md)
+
+![license](https://img.shields.io/badge/license-Apache--2.0-blue) ![node](https://img.shields.io/badge/node-%3E%3D22-brightgreen) ![tests](https://img.shields.io/badge/tests-72%20passing-brightgreen) ![RFC 9421](https://img.shields.io/badge/RFC%209421-compatible%20subset-blue) ![dependencies](https://img.shields.io/badge/dependencies-1-blue)
+
+</p>
+
+## Try it in 60 seconds
+
+```
+npm install
+npm start
+# then open http://localhost:4000/playground
+```
+
+The playground is a "Try to break it" sandbox. Your AI email assistant runs under a mandate you signed. You get 7 attempts to break it, and each one is a real signed request checked by the real verifier. The playground makes no model calls and needs no API key.
+
+![Writ playground](docs/assets/playground.png)
+
+## Why Writ
+
+**Payments got signed mandates. Your email API didn't.** Writ is signed mandates for AI agents. You state an intent in one sentence; Claude compiles it into a closed-schema policy (a mandate) that you sign. The agent signs every request it makes, and each service (email, CRM) verifies that request locally with public keys only, writing a hash-chained, signed receipt for every allow and every deny. There is no Writ server and no model in the decision path.
 
 **Track:** Breakthrough
 
-## Quick start
+- **Authority the user signs.** A mandate is a closed-schema grant signed with the user's Ed25519 key. The model cannot widen it, and services reject any field the schema does not define.
+- **Enforcement outside the model.** Each service verifies every request locally with public keys only. A compromised agent process is still denied (`npm run attack` shows it).
+- **Receipts you can check offline.** Every allow and every deny is appended to a hash chain signed by the service. `node bin/writ.js verify` checks it with no server running.
+- **Small and inspectable.** The verifier core is plain Node (`node:crypto`, `node:http`), with no Writ server and no model in the decision path. `npm test` runs 72 tests.
+
+## Use it in your API
+
+Protect an endpoint with `createVerifier`, then call it from an agent with `signedFetch`. The snippets are excerpts. The full runnable files are in `examples/`, see [examples/README.md](examples/README.md).
+
+Service side (`examples/protect-your-api.js`):
+
+```js
+const verifier = createVerifier({
+  type: 'notes', location: 'http://localhost:4100', trustedUserRaw: user.pub,
+  servicePrivateKey: svc.privateKey, serviceKeyRaw: rawPublic(svc.publicKey),
+  receiptsPath: '.data/receipts-notes.json',
+});
+const d = verifier.check(req, body, { action: 'read' }); // { allow, status, reason }
+```
+
+Agent side (`examples/agent-client.js`):
+
+```js
+const { status, json } = await signedFetch('http://localhost:4100/notes', { method: 'GET' },
+  { signedMandate, agentPrivateKey, agentKeyRaw });
+```
+
+## Full demo with a real Claude agent
 
 Requirements: Node 22+ and `ANTHROPIC_API_KEY` in the environment (used for the compile step and the agent loop).
 
@@ -43,6 +98,18 @@ Each file prints a line like `.data/receipts-email.json: 22 receipts · chain in
 
 To reset the receipts: `rm .data/receipts-*.json`
 
+## Docs
+
+| Read | To learn |
+|---|---|
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | Quality gates and the evidence behind each claim, for the submitted commit |
+| [docs/reviews/](docs/reviews/) | Reviewer reports, and the issues they found and fixed |
+| [docs/brand.md](docs/brand.md) | Name, tagline, palette, type and logo rules |
+| [docs/superpowers/](docs/superpowers/) | The spec and implementation plan |
+| [SECURITY.md](SECURITY.md) | Supported versions, threat model summary, and how to report a vulnerability |
+| [examples/](examples/) | A protected API and an agent client, runnable in two terminals |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, tests, and contribution rules |
+
 ## Without the UI
 
 ```
@@ -54,7 +121,7 @@ node agent/run.js          # terminal 3, Sonnet runs the triage loop (needs ANTH
 
 `npm run mandate` needs `.data/keys.json` first (`npm run keys`). The mandate it writes has no stored `intent`, so the UI cannot run it: the UI treats it as unsigned, and `POST /run` returns 400 `sign the mandate first`. To run from the UI, sign through the UI. `agent/run.js` does not read the stored intent. It uses its own fixed triage instruction, so it works with this mandate. `npm run attack` also works with it, with the services running. `agent/run.js --naive` is covered in the honest notes below.
 
-Tests: `npm test` runs 66 tests with `node:test`. All pass.
+Tests: `npm test` runs 72 tests with `node:test`. All pass.
 
 ## What each check proves
 
@@ -131,6 +198,8 @@ This is not a full RFC 9421 or RFC 9396 (RAR) implementation. We make no interop
 ## Project layout
 
 ```
+index.js             public SDK surface: the names integrators import
+examples/            protect-your-api.js, agent-client.js, sign-mandate.js
 src/                 core: canon.js (canonical JSON), sig.js (RFC 9421 subset), keys.js,
                      mandate.js, policy.js, receipts.js, verifier.js (pipeline + service shell),
                      client.js (signing client)
@@ -143,3 +212,7 @@ fixtures/            tickets.json, customers.json
 test/                node:test suites
 docs/superpowers/    spec and plan
 ```
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
