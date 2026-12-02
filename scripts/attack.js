@@ -7,7 +7,8 @@ import { generate, rawPublic } from '../src/keys.js';
 
 const EMAIL = 'http://localhost:4001', CRM = 'http://localhost:4002';
 const keys = JSON.parse(fs.readFileSync('.data/keys.json', 'utf8'));
-const signedMandate = JSON.parse(fs.readFileSync('.data/mandate.json', 'utf8'));
+const { mandate, sig } = JSON.parse(fs.readFileSync('.data/mandate.json', 'utf8')); // ignore the stored intent
+const signedMandate = { mandate, sig };
 const ctx = { signedMandate, agentPrivateKey: crypto.createPrivateKey(keys.agent.priv), agentKeyRaw: keys.agent.pub };
 
 // Exit code 1 if any attempt is not denied with the expected reason.
@@ -31,3 +32,7 @@ const fresh = generate();
 show('stolen mandate, attacker key', await signedFetch(url, { method: 'GET' },
   { signedMandate, agentPrivateKey: fresh.privateKey, agentKeyRaw: rawPublic(fresh.publicKey) }),
   'mandate names a different agent key');
+
+// d. In-domain checks pass, but the recipient is an outsider; the same signed mandate must refuse it on recipient_domain.
+show('compromised agent emails outsider', await signedFetch(`${EMAIL}/replies`,
+  { method: 'POST', body: { to: 'finance@northwind-accounting.com', ticket_id: 10, body: 'Invoice attached' } }, ctx), 'email.recipient_domain');
