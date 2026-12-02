@@ -114,7 +114,17 @@ This is not a full RFC 9421 or RFC 9396 (RAR) implementation. We make no interop
 - Opus 5.5 orchestrated the build.
 - Sonnet 5.5 implemented the security-critical tasks: the RFC 9421 crypto core, the verifier, and the agent loop.
 - Haiku 5.5 did the mandate policy, the receipts and CLI, the UI, and the docs.
-- Independent Sonnet reviewers checked the crypto core and the verifier. The verifier review found a multi-address `to` that bypassed `recipient_domain`, and services that loaded every private key. Both were fixed (commit `eb1f35c`).
+- Fresh-context Sonnet reviewers checked the crypto core, the verifier, and the whole branch. This is self-review: the same orchestrator dispatched them, so it is not independent verification. The reviews found 6 real issues, all fixed:
+  - list actions being counted as sends (`dbafad3`);
+  - a multi-address `to` that bypassed `recipient_domain` (`eb1f35c`);
+  - services loading every private key (`eb1f35c`);
+  - UI localhost CSRF with client-chosen mandate fields (`cc735ad`);
+  - the 24h cap not being checked against the clock (`cc735ad`);
+  - a crash on the `//` path (`cc735ad`).
+  
+  The reports are in [`docs/reviews/`](docs/reviews/).
+- **Outstanding:** independent review by a different tool (Antigravity, Codex). The brief is in [`docs/REVIEW-BRIEF.md`](docs/REVIEW-BRIEF.md).
+- Quality gates and evidence for the submitted commit: [`docs/VERIFICATION.md`](docs/VERIFICATION.md).
 - Writ uses Claude at runtime in two places: Opus compiles intent into the policy (`ui/server.js`), and Sonnet runs the agent (`agent/run.js`).
 - The spec and plan are in `docs/superpowers/`.
 
