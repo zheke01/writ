@@ -1,5 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { once } from 'node:events';
 import { createPublicPlayground } from '../ui/public-playground.js';
 
@@ -50,6 +51,18 @@ test('disallowed Origin POST is 403; allowed origin and no origin work', async (
   assert.equal((await post('reset', {}, { origin: 'https://evil.example' })).status, 403);
   assert.equal((await post('reset', {}, { origin: ORIGIN })).status, 200);
   assert.equal((await post('reset')).status, 200);
+});
+
+test('same-origin POST is allowed; a foreign or malformed Origin is 403', async () => {
+  const host = `127.0.0.1:${server.address().port}`;
+  const rawReset = (origin) => new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port: server.address().port, path: '/api/playground/reset', method: 'POST',
+      headers: { ...J, host, origin, 'content-length': 2 } }, (res) => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
+    req.on('error', reject); req.end('{}');
+  });
+  assert.equal(await rawReset(`http://${host}`), 200);
+  assert.equal(await rawReset('http://evil.example'), 403);
+  assert.equal(await rawReset('not a url'), 403);
 });
 
 test('main UI routes do not exist; non-JSON and oversize bodies are refused', async () => {

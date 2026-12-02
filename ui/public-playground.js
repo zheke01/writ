@@ -18,6 +18,8 @@ const OPS = /^\/api\/playground\/(state|reset|act|revoke|verify|tamper)$/;
 const MAX_BODY = 8 * 1024, MAX_RECEIPTS = 200, COLLEAGUES = 5; // the biggest single action adds 5 receipts
 const list = (v) => (v ?? '').split(',').map(x => x.trim()).filter(Boolean);
 const httpError = (status, message) => Object.assign(new Error(message), { status });
+// The page served at <host>/playground calls <host>/api itself, so its Origin is the server's own host. A malformed Origin is not same-origin.
+const sameHost = (origin, host) => { try { return new URL(origin).host === host; } catch { return false; } };
 
 export function createPublicPlayground({
   port = 8787, allowedOrigins = ['https://writ-xi.vercel.app'], publicHosts = [],
@@ -88,7 +90,7 @@ export function createPublicPlayground({
       if (publicHosts.length && !publicHosts.includes(req.headers.host)) throw httpError(403, 'bad host');
       if (req.method === 'OPTIONS') return void res.writeHead(204).end();
       if (limited(ip)) throw httpError(429, 'rate limit: 60 requests per minute');
-      if (req.method === 'POST' && origin !== undefined && !allowedOrigins.includes(origin)) throw httpError(403, 'bad origin');
+      if (req.method === 'POST' && origin !== undefined && !allowedOrigins.includes(origin) && !sameHost(origin, req.headers.host)) throw httpError(403, 'bad origin');
 
       if (req.method === 'GET' && PAGES[pathname]) {
         const [f, type] = PAGES[pathname];
