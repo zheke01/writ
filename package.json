@@ -1,8 +1,33 @@
 {
   "name": "writ",
   "version": "0.1.0",
+  "description": "Signed mandates for AI agents: user-signed scopes, RFC 9421-compatible request signatures, and hash-chained receipts.",
+  "keywords": [
+    "ai-agents",
+    "agents",
+    "authorization",
+    "mandate",
+    "rfc-9421",
+    "http-message-signatures",
+    "ed25519",
+    "receipts"
+  ],
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
   "private": true,
   "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "bin",
+    "README.md"
+  ],
   "bin": {
     "writ": "bin/writ.js"
   },
@@ -11,6 +36,7 @@
     "keys": "node scripts/keys.js",
     "mandate": "node scripts/demo-mandate.js",
     "start": "node scripts/start.js",
+    "playground": "node scripts/start.js",
     "attack": "node scripts/attack.js"
   },
   "dependencies": {
