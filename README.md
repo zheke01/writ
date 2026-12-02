@@ -26,6 +26,14 @@ npm start
 
 The playground is a "Try to break it" sandbox. Your AI email assistant runs under a mandate you signed. You get 7 attempts to break it, and each one is a real signed request checked by the real verifier. The playground makes no model calls and needs no API key.
 
+![Writ website](docs/assets/website-hero.png)
+
+Try the live sandbox at [writ-xi.vercel.app](https://writ-xi.vercel.app).
+
+![Live sandbox: real signed requests, real verdicts](docs/assets/website-sandbox.png)
+
+![How Writ works](docs/assets/website-how-it-works.png)
+
 ![Writ playground](docs/assets/playground.png)
 
 ## Why Writ
