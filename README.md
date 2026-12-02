@@ -34,7 +34,6 @@ Try the live sandbox at [writ-xi.vercel.app](https://writ-xi.vercel.app).
 
 ![How Writ works](docs/assets/website-how-it-works.png)
 
-![Writ playground](docs/assets/playground.png)
 
 ## Why Writ
 
