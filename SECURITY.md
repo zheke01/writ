@@ -28,6 +28,6 @@ Full detail is in the README under "Threat model". In short:
 
 Please do not open a public issue for a security problem.
 
-Open a private security advisory: https://github.com/Alem-AI-Hackathon/hack-1c029d51-bim/security/advisories/new
+Open a private security advisory: https://github.com/zheke01/writ/security/advisories/new
 
 Include the affected commit, steps to reproduce, and the expected and actual behaviour. We will reply on a best-effort basis.
