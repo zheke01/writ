@@ -274,7 +274,7 @@ footer img{height:26px;width:auto}
     <div class="cards">
       <div class="card">
         <h3>Protect your API</h3>
-<pre class="code"><span class="f">import</span> { createVerifier } <span class="f">from</span> <span>'./src/verifier.js'</span>
+<pre class="code"><span class="f">import</span> { createVerifier } <span class="f">from</span> <span>'writ'</span>
 
 <span class="f">const</span> writ = <span class="f">createVerifier</span>({
   type: <span>'email'</span>, location, trustedUserRaw,
@@ -287,17 +287,17 @@ footer img{height:26px;width:auto}
       </div>
       <div class="card">
         <h3>Make your agent sign</h3>
-<pre class="code"><span class="f">import</span> { signedFetch } <span class="f">from</span> <span>'./src/client.js'</span>
+<pre class="code"><span class="f">import</span> { signedFetch } <span class="f">from</span> <span>'writ'</span>
 
 <span class="f">const</span> { status, json } = <span class="f">await</span> <span class="f">signedFetch</span>(
   <span>'https://mail.example.com/replies'</span>,
   { method: <span>'POST'</span>, body: { to, ticket_id, body } },
   { signedMandate, agentPrivateKey, agentKeyRaw },
 )
-<span class="c">// json.reason names the clause that denied it</span></pre>
+<span class="c">// json.error names the clause that denied it</span></pre>
       </div>
     </div>
-    <p class="note">Writ is not on npm yet. Import from the repo's <code>src/</code> folder. The full demo, with email and CRM services, is in the README.</p>
+    <p class="note">Writ is not on npm yet, so these examples use a local clone: run <code>npm link</code> in the repo, then <code>npm link writ</code> in your project. The full demo, with email and CRM services, is in the README.</p>
   </div>
 </section>
 
