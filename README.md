@@ -10,7 +10,7 @@ Your agent can do anything you can. Writ proves what you allowed.
 
 <p align="center">
 
-[Quick Start](#try-it-in-60-seconds) · [Playground](#try-it-in-60-seconds) · [Website](site/index.html) · [Docs](#docs) · [Security](SECURITY.md)
+[Quick Start](#try-it-in-60-seconds) · [Playground](#try-it-in-60-seconds) · [Website](https://writ-xi.vercel.app) · [Docs](#docs) · [Security](SECURITY.md)
 
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue) ![node](https://img.shields.io/badge/node-%3E%3D22-brightgreen) ![tests](https://img.shields.io/badge/tests-72%20passing-brightgreen) ![RFC 9421](https://img.shields.io/badge/RFC%209421-compatible%20subset-blue) ![dependencies](https://img.shields.io/badge/dependencies-1-blue)
 
