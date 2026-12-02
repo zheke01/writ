@@ -12,61 +12,116 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="brand.css">
 <style>
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--line:#262c36;--line-2:#2b323d}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:400 1.0625rem/1.65 var(--font-ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;color:var(--text);font:400 1.0625rem/1.65 var(--font-ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* ink glow + grain, one fixed layer */
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60rem 38rem at 88% -8%,rgba(110,139,255,.16),transparent 62%),radial-gradient(46rem 30rem at -8% 34%,rgba(245,240,230,.05),transparent 62%),radial-gradient(40rem 26rem at 70% 105%,rgba(110,139,255,.08),transparent 60%)}
+.bg::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
 img,svg{display:block;max-width:100%}
-a{color:var(--quill);text-underline-offset:3px}
+a{color:var(--quill);text-underline-offset:3px;transition:color .15s}
 a:hover{color:var(--paper)}
-:focus-visible{outline:2px solid var(--quill);outline-offset:3px;border-radius:4px}
+:focus-visible{outline:2px solid var(--paper);outline-offset:3px;border-radius:4px}
 .skip{position:absolute;left:-999px;top:8px;background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:6px;z-index:10}
 .skip:focus{left:8px}
 .wrap{width:min(1120px,100% - 48px);margin-inline:auto}
-section{padding-block:clamp(72px,11vw,148px)}
+section{padding-block:clamp(64px,9vw,128px)}
 h1,h2,h3{font-family:var(--font-display);font-weight:400;margin:0;letter-spacing:-.01em;font-variation-settings:"opsz" 144}
 h2{font-size:clamp(2.1rem,4.6vw,3.5rem);line-height:1.08;max-width:18ch}
-h3{font-size:1.5rem;line-height:1.2;letter-spacing:-.01em}
+h3{font-size:1.5rem;line-height:1.2}
 p{margin:0}
 .lede{color:var(--text-2);max-width:56ch;margin-top:22px;font-size:1.125rem}
 code,.mono{font-family:var(--font-mono);font-size:.9em}
-.rule{border-top:1px solid #262c36}
+.rule{border-top:1px solid var(--line)}
+button{font:inherit;color:inherit}
+
+/* scroll reveal */
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out)}
+.js .reveal.in{opacity:1;transform:none}
 
 /* nav */
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid #1f242d}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--ink) 70%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid transparent;transition:border-color .2s,background .2s}
+header.stuck{border-bottom-color:var(--line);background:color-mix(in srgb,var(--ink) 84%,transparent)}
 nav{display:flex;align-items:center;justify-content:space-between;height:68px}
 nav .logo img{height:30px;width:auto}
-nav ul{display:flex;gap:clamp(14px,3vw,34px);list-style:none;margin:0;padding:0}
-nav ul a{color:var(--text-2);text-decoration:none;font-size:.95rem;font-weight:500}
-nav ul a:hover{color:var(--paper)}
+nav ul{display:flex;gap:clamp(14px,2.6vw,32px);list-style:none;margin:0;padding:0;align-items:center}
+nav ul a{color:var(--text-2);text-decoration:none;font-size:.95rem;font-weight:500;transition:color .15s}
+nav ul a.gh{color:var(--paper);border:1px solid #3a4150;border-radius:8px;padding:6px 14px}
 
 /* buttons */
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
-.btn{display:inline-flex;align-items:center;padding:13px 22px;border-radius:8px;font-weight:600;font-size:1rem;text-decoration:none;border:1px solid transparent;transition:background .15s,border-color .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:8px;font-weight:600;font-size:1rem;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .16s var(--ease-out)}
+.btn:active{transform:scale(.97)}
 .btn.primary{background:var(--quill);color:var(--ink)}
-.btn.primary:hover{background:#8fa5ff;color:var(--ink)}
-.btn.ghost{border-color:#3a4150;color:var(--paper)}
-.btn.ghost:hover{border-color:var(--mist);color:var(--paper)}
+.btn.ghost{border-color:#3a4150;color:var(--paper);background:transparent}
 
 /* hero */
-.hero{padding-top:clamp(64px,10vw,128px);padding-bottom:clamp(56px,8vw,104px)}
-h1{font-size:clamp(2.7rem,7.2vw,5.9rem);line-height:1.04;letter-spacing:-.015em;max-width:15ch}
+.hero{padding-top:clamp(44px,7vw,96px);padding-bottom:clamp(48px,7vw,96px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(32px,5vw,72px);align-items:center}
+h1{font-size:clamp(2.6rem,5.6vw,4.7rem);line-height:1.04;letter-spacing:-.015em}
 h1 span{display:block;color:var(--mist)}
-.hero .lede{font-size:clamp(1.1rem,1.6vw,1.3rem);max-width:50ch;margin-top:32px;color:#b9bec8}
-.teaser{margin-top:56px;max-width:760px}
-pre{margin:0;overflow-x:auto}
-.code{background:var(--slate);border:1px solid #262c36;border-radius:12px;padding:22px 24px;font:400 .875rem/1.8 var(--font-mono);color:var(--paper)}
-.code .c{color:var(--mist)}
-.code .f{color:var(--quill)}
-.code .deny{color:var(--seal)}
-.code .ok{color:var(--verified)}
+.hero .lede{font-size:clamp(1.05rem,1.5vw,1.25rem);max-width:44ch;margin-top:28px;color:#b9bec8}
+@media (hover:hover) and (pointer:fine){
+  nav ul a:hover{color:var(--paper)}
+  nav ul a.gh:hover{border-color:var(--mist)}
+  .btn.primary:hover{background:#8fa5ff;color:var(--ink)}
+  .btn.ghost:hover{border-color:var(--mist);color:var(--paper)}
+}
+
+/* request journey */
+.journey{margin:0;background:linear-gradient(180deg,rgba(26,31,39,.92),rgba(20,24,31,.92));border:1px solid var(--line-2);border-radius:18px;padding:clamp(16px,2.4vw,28px);box-shadow:0 30px 80px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(245,240,230,.05)}
+.stage{display:grid;grid-template-columns:92px minmax(0,1fr) 104px;gap:6px;align-items:center;min-height:150px}
+.agent{display:grid;justify-items:center;gap:8px;color:var(--paper);font-size:.8rem;text-align:center}
+.agent svg{width:54px;height:54px;padding:8px;border:1px solid #3a4150;border-radius:14px;background:var(--ink);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.agent small{display:block;margin-top:4px;color:var(--mist);font:400 .68rem/1.3 var(--font-mono)}
+.track{position:relative;height:56px;container-type:inline-size}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed #3a4150}
+.packet{position:absolute;left:0;top:50%;margin-top:-17px;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 9px;border-radius:9px;background:var(--paper);color:var(--ink);font:500 .7rem var(--font-mono);white-space:nowrap;opacity:0;box-shadow:0 8px 20px -6px rgba(0,0,0,.6)}
+.packet i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.journey[data-s="send"] .packet,.journey[data-s="check"] .packet{opacity:1;transform:translateX(calc(100cqw - 100% - 6px));transition:transform 1.1s var(--ease-io),opacity .2s}
+.journey[data-s="done"][data-v="ok"] .packet{opacity:0;transform:translateX(calc(100cqw - 100% + 26px)) scale(.7);transition:transform .5s var(--ease-out),opacity .4s}
+.journey[data-s="done"][data-v="no"] .packet{opacity:0;transform:translateX(calc(100cqw - 100% - 36px)) rotate(-8deg);transition:transform .5s var(--ease-out),opacity .5s .1s;outline:2px solid var(--seal)}
+.journey.snap *{transition:none!important;animation:none!important}
+.gate{position:relative;display:grid;justify-items:center}
+.gate svg.seal{width:76px;height:76px;fill:var(--ink);stroke:var(--mist);stroke-width:2;transition:stroke .3s}
+.gate .mk{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:3.4}
+.gate .ring{fill:none;stroke-width:2;transform-origin:40px 40px}
+.journey[data-s="check"] .gate .ring{stroke-dasharray:7 9;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.journey[data-s="done"][data-v="ok"] .gate svg.seal{stroke:var(--verified)}
+.journey[data-s="done"][data-v="no"] .gate svg.seal{stroke:var(--seal)}
+.verdict-stamp{position:absolute;bottom:-14px;left:50%;border:2.5px solid;border-radius:6px;padding:6px 9px;font:500 .78rem/1 var(--font-mono);letter-spacing:.12em;background:var(--ink);white-space:nowrap;opacity:0;transform:translateX(-50%) rotate(-7deg) scale(1.5)}
+.journey[data-s="done"] .verdict-stamp{opacity:1;transform:translateX(-50%) rotate(-7deg) scale(1);transition:opacity .2s,transform .36s var(--ease-out)}
+.journey[data-v="ok"] .verdict-stamp{color:var(--verified);border-color:var(--verified)}
+.journey[data-v="no"] .verdict-stamp{color:var(--seal);border-color:var(--seal)}
+.jcap{margin-top:30px;min-height:5.6em;font-size:.95rem;line-height:1.5}
+.jcap .req{display:block;font:400 .82rem var(--font-mono);color:var(--paper);overflow-wrap:anywhere}
+.jcap .why{display:block;margin-top:6px;color:var(--mist);opacity:0;transition:opacity .3s}
+.journey[data-s="done"] .jcap .why{opacity:1}
+.jcap .why code{display:block;font-size:.78rem;margin-top:2px}
+.chain{display:flex;align-items:stretch;margin-top:14px;padding-top:16px;border-top:1px solid var(--line-2);min-height:78px}
+.blk{flex:1 1 0;min-width:0;display:grid;gap:4px;align-content:center;padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--ink);font:400 .72rem var(--font-mono);animation:blkIn .45s var(--ease-out) both}
+.blk b{color:var(--mist);font-weight:400}
+.blk em{font-style:normal;font-weight:500;letter-spacing:.08em}
+.blk.ok em{color:var(--verified)}
+.blk.no em{color:var(--seal)}
+.blk code{color:var(--mist);font-size:1em;overflow:hidden;text-overflow:ellipsis}
+.lnk{flex:0 0 18px;align-self:center;height:2px;background:var(--mist);transform-origin:left;animation:linkIn .4s var(--ease-out) both}
+@keyframes blkIn{from{opacity:0;transform:translateY(-12px) scale(.96)}}
+@keyframes linkIn{from{transform:scaleX(0)}}
+.jfoot{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:12px;color:var(--mist);font-size:.78rem}
+.jfoot button{background:none;border:1px solid #3a4150;border-radius:6px;padding:3px 10px;font-size:.78rem;cursor:pointer;color:var(--paper)}
 
 /* problem */
 .problem-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(40px,7vw,96px);align-items:center}
 .problem-copy p{color:var(--text-2);margin-top:20px;max-width:48ch}
 .problem-copy p strong{color:var(--paper);font-weight:500}
 .flow{display:grid;grid-template-columns:1fr auto 150px;gap:18px;align-items:center}
-.mail{background:var(--slate);border:1px solid #2b323d;border-radius:12px;padding:18px 20px;font-size:.9rem;line-height:1.5}
-.mail .hd{color:var(--mist);font-size:.8rem;border-bottom:1px solid #2b323d;padding-bottom:10px;margin-bottom:12px}
+.mail{background:var(--slate);border:1px solid var(--line-2);border-radius:12px;padding:18px 20px;font-size:.9rem;line-height:1.5}
+.mail .hd{color:var(--mist);font-size:.8rem;border-bottom:1px solid var(--line-2);padding-bottom:10px;margin-bottom:12px}
 .mail .hd b{color:var(--paper);font-weight:500}
 .mail .tag{display:table;margin-top:12px;font:500 .75rem var(--font-mono);color:var(--mist);border:1px dashed #3a4150;border-radius:4px;padding:2px 8px}
 .arrow{width:46px;color:var(--mist)}
@@ -74,41 +129,136 @@ pre{margin:0;overflow-x:auto}
 .stampbox .disc{width:104px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
 .stamp{position:absolute;bottom:2px;left:50%;transform:translateX(-50%) rotate(-7deg);border:2.5px solid var(--seal);color:var(--seal);font:500 1rem/1 var(--font-mono);letter-spacing:.14em;padding:8px 12px;border-radius:6px;background:var(--ink);white-space:nowrap}
 .js .stamp{opacity:0;transform:translateX(-50%) rotate(-7deg) scale(1.5)}
-.js .flow.in .stamp{opacity:1;transform:translateX(-50%) rotate(-7deg) scale(1);transition:opacity .25s ease .3s,transform .35s cubic-bezier(.2,.9,.3,1.1) .3s}
+.js .flow.in .stamp{opacity:1;transform:translateX(-50%) rotate(-7deg) scale(1);transition:opacity .25s ease .3s,transform .4s var(--ease-out) .3s}
 .caption{color:var(--mist);font-size:.875rem;margin-top:18px}
 
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,4vw,56px);margin-top:64px;padding:0;list-style:none;counter-reset:s}
-.steps li{border-top:1px solid #2b323d;padding-top:28px}
-.steps svg{width:56px;height:56px;margin-bottom:22px;color:var(--paper)}
-.steps .n{font:500 .85rem var(--font-mono);color:var(--mist);display:block;margin-bottom:10px}
-.steps p{color:var(--text-2);margin-top:12px}
-.steps code{color:var(--paper);background:var(--slate);padding:2px 6px;border-radius:4px}
+/* code blocks */
+pre{margin:0;overflow-x:auto}
+.code{background:var(--slate);border:1px solid var(--line-2);border-radius:12px;padding:22px 24px;font:400 .875rem/1.8 var(--font-mono);color:var(--paper)}
+.code .c{color:var(--mist)}
+.code .f{color:var(--quill)}
+.code .deny{color:var(--seal)}
+.code .ok{color:var(--verified)}
+.code .s{color:#cdb98e}
 
-/* preview */
-.badge{display:inline-block;margin-bottom:22px;font:500 .8rem var(--font-mono);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:999px;padding:4px 12px}
-.tries{list-style:none;margin:56px 0 0;padding:0;border:1px solid #2b323d;border-radius:14px;overflow:hidden;background:var(--slate)}
-.tries li{display:grid;grid-template-columns:104px 1fr 1fr;gap:20px;align-items:center;padding:16px 24px}
-.tries li+li{border-top:1px solid #2b323d}
-.tries .attempt{font-family:var(--font-mono);font-size:.875rem}
-.tries .why{color:var(--text-2);font-size:.95rem}
+/* stepper */
+.stepper{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);margin-top:56px;align-items:start}
+.tabs{display:grid;gap:10px}
+.tab{position:relative;text-align:left;background:none;border:1px solid var(--line-2);border-radius:14px;padding:20px 22px 22px;cursor:pointer;display:grid;gap:6px;overflow:hidden;transition:background .2s,border-color .2s}
+.tab .k{font:400 1.5rem/1.2 var(--font-display);font-variation-settings:"opsz" 144;color:var(--mist);transition:color .2s}
+.tab .d{color:var(--mist);font-size:.95rem;line-height:1.5;max-height:0;opacity:0;transition:opacity .3s}
+.tab[aria-selected="true"]{background:var(--slate);border-color:#3a4150}
+.tab[aria-selected="true"] .k{color:var(--paper)}
+.tab[aria-selected="true"] .d{max-height:12em;opacity:1;color:var(--text-2)}
+.tab .bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--quill);transform:scaleX(0);transform-origin:left}
+.tab.auto[aria-selected="true"] .bar{animation:bar 4.8s linear forwards}
+@keyframes bar{to{transform:scaleX(1)}}
+@media (hover:hover) and (pointer:fine){.tab:hover .k{color:var(--paper)} .tab:hover{border-color:#3a4150}}
+.pane{background:var(--slate);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;min-height:340px}
+.pane-head{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line-2);color:var(--mist);font:400 .78rem var(--font-mono)}
+.pane-head i{width:9px;height:9px;border-radius:50%;background:#3a4150}
+.pane pre{padding:20px 22px;font:400 .84rem/1.75 var(--font-mono);color:var(--paper)}
+.ln{display:block;white-space:pre;min-height:1.75em;opacity:0;animation:lineIn .35s var(--ease-out) forwards;animation-delay:calc(var(--i)*75ms)}
+@keyframes lineIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.ln.hl{background:linear-gradient(90deg,rgba(110,139,255,.24),rgba(110,139,255,0)) no-repeat;background-size:0 100%;border-radius:4px;animation:lineIn .35s var(--ease-out) forwards,sweep .7s var(--ease-out) forwards;animation-delay:calc(var(--i)*75ms),calc(var(--i)*75ms + 350ms)}
+@keyframes sweep{to{background-size:100% 100%}}
+
+/* sandbox */
+.sbx{margin-top:44px;border:1px solid var(--line-2);border-radius:18px;background:rgba(26,31,39,.72);padding:clamp(18px,3vw,34px);box-shadow:0 30px 80px -40px rgba(0,0,0,.8)}
+.live-dot{display:inline-flex;align-items:center;gap:8px;font:500 .8rem var(--font-mono);color:var(--mist);border:1px solid #3a4150;border-radius:999px;padding:4px 12px;margin-bottom:22px}
+.live-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mist)}
+.sbx[data-state="live"] .live-dot{color:var(--paper)}
+.sbx[data-state="live"] .live-dot::before{background:var(--paper);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.sbx[data-state="loading"] .live-dot::before{animation:pulse 1s ease-in-out infinite}
+.ruleline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:start;padding-bottom:26px;border-bottom:1px solid var(--line-2)}
+.ruleline h3{font-size:1.25rem;margin-bottom:12px}
+.rulelist{list-style:none;margin:0;padding:0;display:grid;gap:6px;color:var(--paper)}
+.rulelist li::before{content:"\2713";color:var(--verified);font-weight:700;margin-right:10px}
+.meter{height:6px;border-radius:3px;background:var(--ink);margin-top:18px;overflow:hidden;max-width:420px}
+.meter i{display:block;height:100%;width:100%;background:var(--verified);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease-out)}
+.meta{color:var(--mist);font:400 .8rem var(--font-mono);display:grid;gap:8px;justify-items:end}
+.status{font:500 .75rem var(--font-mono);letter-spacing:.08em;padding:3px 10px;border-radius:999px;border:1px solid;color:var(--verified);border-color:color-mix(in srgb,var(--verified) 55%,transparent)}
+.status.revoked{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.sbx-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);padding-block:26px}
+.sbx h3.sub{font-size:1.25rem;margin-bottom:14px}
+.attempts{display:grid;gap:8px;align-content:start}
+.att{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:12px 16px;border-radius:10px;background:var(--ink);border:1px solid var(--line-2);cursor:pointer;font-size:.95rem;line-height:1.35;transition:border-color .15s,background .15s,transform .16s var(--ease-out)}
+.att small{display:block;color:var(--mist);font-size:.78rem}
+.att:active:not(:disabled){transform:scale(.98)}
+.att:disabled{opacity:.5;cursor:progress}
+.att .tag{flex:none;font:500 .68rem var(--font-mono);letter-spacing:.08em;opacity:0}
+.att[data-v] .tag{opacity:1}
+.att[data-v="ok"]{border-left:3px solid var(--verified)} .att[data-v="ok"] .tag{color:var(--verified)}
+.att[data-v="no"]{border-left:3px solid var(--seal)} .att[data-v="no"] .tag{color:var(--seal)}
+@media (hover:hover) and (pointer:fine){.att:hover:not(:disabled){border-color:var(--mist);background:#12161d}}
+.desk{background:var(--ink);border:1px dashed #3a4150;border-radius:14px;padding:22px;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.desk .none{color:var(--mist);text-align:center;font-size:.95rem}
+.vrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.vrow .says{font-size:1.1rem;line-height:1.35;color:var(--paper)}
+.vrow .cl{grid-column:2;font:400 .8rem var(--font-mono);color:var(--mist);overflow-wrap:anywhere}
+.vstamp{display:inline-block;border:2.5px solid;border-radius:6px;padding:7px 11px;font:500 .85rem/1 var(--font-mono);letter-spacing:.12em;background:var(--ink);animation:slam .38s var(--ease-out) both;animation-delay:calc(var(--i,0)*80ms)}
+.vstamp.ok{color:var(--verified);border-color:var(--verified)}
+.vstamp.no{color:var(--seal);border-color:var(--seal)}
+.vrow.big{grid-template-columns:1fr;gap:12px;justify-items:start}
+.vrow.big .vstamp{font-size:1.5rem;padding:12px 18px;border-width:3.5px}
+.vrow.big .says{font-size:1.4rem;font-family:var(--font-display);font-variation-settings:"opsz" 144}
+.vrow.big .cl{grid-column:1}
+@keyframes slam{from{opacity:0;transform:rotate(-6deg) scale(1.6)}to{opacity:1;transform:rotate(-6deg) scale(1)}}
+.vrow>.says,.vrow>.cl{animation:fadeUp .35s var(--ease-out) both;animation-delay:calc(var(--i,0)*80ms + 140ms)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}}
+.revoke-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding-block:22px;border-top:1px solid var(--line-2)}
+.revoke-row .hint{color:var(--mist);font-size:.95rem}
+.btn.amber{background:var(--amber);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.sbx-chain{border-top:1px solid var(--line-2);padding-top:24px}
+.clog{max-height:360px;overflow-y:auto;padding:4px 0 4px 2px}
+.rc{position:relative;display:grid;grid-template-columns:42px 70px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:10px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--ink);font-size:.9rem;animation:blkIn .4s var(--ease-out) both}
+.rc+.rc{margin-top:16px}
+.rc+.rc::before{content:"";position:absolute;left:28px;top:-17px;height:16px;width:2px;background:var(--mist);transform-origin:top;transition:background .3s}
+.rc .n{font:400 .8rem var(--font-mono);color:var(--mist)}
+.rc .d{font:500 .78rem var(--font-mono);letter-spacing:.08em}
+.rc.allow .d{color:var(--verified)} .rc.deny .d{color:var(--seal)} .rc.revoke .d{color:var(--amber)}
+.rc .r{font:400 .78rem var(--font-mono);color:var(--mist);overflow-wrap:anywhere}
+.rc .h{font:400 .72rem var(--font-mono);color:#5d6676}
+.rc .why{grid-column:3 / -1;font:400 .74rem var(--font-mono);color:var(--seal)}
+.rc.bad{border-color:var(--seal);background:color-mix(in srgb,var(--seal) 9%,var(--ink))}
+.rc.bad::before,.rc.after::before{background:var(--seal)!important}
+.rc.after{border-style:dashed;opacity:.75}
+.clog.verified .rc+.rc::before{background:var(--verified);animation:flash .5s var(--ease-out) both;animation-delay:calc(var(--k)*120ms)}
+@keyframes flash{from{transform:scaleY(0)}}
+.empty{color:var(--mist);padding:12px 0}
+.proofbar{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.result{margin-top:16px;font-size:1.05rem;min-height:2.2em}
+.result.ok{color:var(--verified)} .result.bad{color:var(--seal)}
+.result code{display:block;margin-top:4px;color:var(--mist);font-size:.8rem}
+.err{margin-top:12px;color:var(--amber);font-weight:500}
+.err:empty{display:none}
+.offline{display:grid;gap:22px}
+.offline h3{font-size:1.5rem}
+.offline .cmd{display:inline-block;background:var(--ink);border:1px solid var(--line-2);padding:12px 16px;border-radius:8px;color:var(--paper)}
+.tries{list-style:none;margin:0;padding:0;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--ink)}
+.tries li{display:grid;grid-template-columns:104px 1fr 1fr;gap:20px;align-items:center;padding:14px 22px}
+.tries li+li{border-top:1px solid var(--line-2)}
+.tries .attempt{font-family:var(--font-mono);font-size:.85rem}
+.tries .why{color:var(--text-2);font-size:.92rem}
 .pill{justify-self:start;font:500 .75rem var(--font-mono);letter-spacing:.08em;padding:4px 10px;border-radius:5px;border:1px solid}
 .pill.ok{color:var(--verified);border-color:color-mix(in srgb,var(--verified) 55%,transparent);background:color-mix(in srgb,var(--verified) 10%,transparent)}
 .pill.no{color:var(--seal);border-color:color-mix(in srgb,var(--seal) 55%,transparent);background:color-mix(in srgb,var(--seal) 10%,transparent)}
-.cta-line{margin-top:36px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
-.cta-line code{background:var(--slate);border:1px solid #2b323d;padding:12px 16px;border-radius:8px;color:var(--paper)}
 
 /* dev */
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:56px}
-.cards>*,.problem-grid>*,.steps>*{min-width:0}
+.cards>*,.problem-grid>*,.hero-grid>*{min-width:0}
 .card h3{font-size:1.25rem;margin-bottom:14px}
 .note{color:var(--mist);font-size:.9rem;margin-top:26px;max-width:70ch}
+.note code{background:var(--slate);padding:2px 6px;border-radius:4px;color:var(--paper)}
 
 /* proof */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:56px;border-top:1px solid #2b323d;border-left:1px solid #2b323d}
-.stat{padding:30px 28px 32px;border-right:1px solid #2b323d;border-bottom:1px solid #2b323d}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:56px;border-top:1px solid var(--line-2);border-left:1px solid var(--line-2)}
+.stat{padding:30px 28px 32px;border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);transition:background .2s}
 .stat strong{display:block;font:400 2.6rem/1.05 var(--font-display);letter-spacing:-.02em;font-variation-settings:"opsz" 144}
 .stat span{display:block;color:var(--text-2);font-size:.95rem;margin-top:10px}
+@media (hover:hover) and (pointer:fine){.stat:hover{background:rgba(26,31,39,.7)}}
 .limits{margin-top:32px;max-width:72ch}
 .limits strong{font-weight:600}
 .limits span{color:var(--text-2)}
@@ -116,8 +266,8 @@ pre{margin:0;overflow-x:auto}
 
 /* compare */
 .cmp{width:100%;border-collapse:collapse;margin-top:56px}
-.cmp th,.cmp td{text-align:left;vertical-align:top;padding:22px 24px 22px 0;border-top:1px solid #2b323d}
-.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:1px solid #2b323d}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:22px 24px 22px 0;border-top:1px solid var(--line-2)}
+.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:1px solid var(--line-2)}
 .cmp thead th{font:500 .85rem var(--font-ui);color:var(--mist);border-top:0;padding-bottom:12px}
 .cmp tbody th{font:400 1.35rem/1.25 var(--font-display);width:26%;letter-spacing:-.01em}
 .cmp td{color:var(--text-2)}
@@ -125,30 +275,51 @@ pre{margin:0;overflow-x:auto}
 .cmp .us th,.cmp .us td:first-of-type{padding-left:24px}
 .cmp .us td:last-child{padding-right:24px}
 
-footer{border-top:1px solid #262c36;padding-block:48px 64px;color:var(--text-2);font-size:.95rem}
+footer{border-top:1px solid var(--line);padding-block:48px 64px;color:var(--text-2);font-size:.95rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}
 footer img{height:26px;width:auto}
 
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr}
+  .stepper{grid-template-columns:1fr}
+  .sbx-grid{grid-template-columns:1fr}
+}
 @media (max-width:860px){
-  .problem-grid,.cards,.steps{grid-template-columns:1fr}
+  .problem-grid,.cards{grid-template-columns:1fr}
   .stats{grid-template-columns:1fr 1fr}
-  .tries li{grid-template-columns:96px 1fr;row-gap:6px;padding:16px 18px}
+  .tries li{grid-template-columns:96px 1fr;row-gap:6px;padding:14px 16px}
   .tries .why{grid-column:2}
+  .ruleline{grid-template-columns:1fr}
+  .meta{justify-items:start}
 }
 @media (max-width:560px){
   .wrap{width:calc(100% - 40px)}
-  nav ul{gap:14px}
-  nav ul a{font-size:.88rem}
+  nav ul{gap:12px}
+  nav ul a{font-size:.85rem}
+  nav ul .opt{display:none}
+  nav ul a.gh{padding:5px 10px}
   nav .logo img{height:26px}
+  .stage{grid-template-columns:62px minmax(0,1fr) 84px;min-height:130px}
+  .agent svg{width:44px;height:44px;padding:6px}
+  .agent small{display:none}
+  .gate svg.seal{width:62px;height:62px}
+  .verdict-stamp{font-size:.66rem;padding:5px 6px}
+  .packet{font-size:0;gap:0;padding:0 9px}
+  .packet span{display:none}
+  .blk{padding:8px 8px;font-size:.66rem}
+  .lnk{flex-basis:10px}
   .flow{grid-template-columns:1fr;justify-items:center}
   .flow .mail{width:100%}
   .arrow{transform:rotate(90deg)}
   .stats{grid-template-columns:1fr}
-  .btn{width:100%;justify-content:center}
+  .btn{width:100%}
   .code{font-size:.8rem;padding:18px}
+  .rc{grid-template-columns:34px 62px minmax(0,1fr);padding:10px}
+  .rc .h{display:none}
+  .rc+.rc::before{left:22px}
   .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:100%}
   .cmp thead{position:absolute;left:-999px}
-  .cmp tr{border-top:1px solid #2b323d;padding:20px 0}
+  .cmp tr{border-top:1px solid var(--line-2);padding:20px 0}
   .cmp th,.cmp td{border:0!important;padding:0 0 8px!important}
   .cmp tbody th{width:100%}
   .cmp .us{padding:20px 18px}
@@ -157,46 +328,66 @@ footer img{height:26px;width:auto}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
-  .js .stamp{opacity:1!important;transform:translateX(-50%) rotate(-7deg)!important}
+  .js .reveal{opacity:1;transform:none}
+  .js .stamp,.verdict-stamp{opacity:1!important;transform:translateX(-50%) rotate(-7deg)!important}
+  .ln{opacity:1}
+  .ln.hl{background-size:100% 100%}
+  .meter i{transition:none}
+  .vstamp{opacity:1}
 }
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 
-<header>
+<header id="hdr">
   <nav class="wrap" aria-label="Main">
     <a class="logo" href="#top" aria-label="Writ home"><img src="assets/logo.svg" alt="writ"></a>
     <ul>
-      <li><a href="https://github.com/zheke01/writ#readme">Docs</a></li>
-      <li><a href="https://github.com/zheke01/writ#try-it-in-60-seconds">Playground</a></li>
-      <li><a href="https://github.com/zheke01/writ">GitHub</a></li>
+      <li class="opt"><a href="#how">How it works</a></li>
+      <li><a href="#sandbox">Try it</a></li>
+      <li class="opt"><a href="https://github.com/zheke01/writ#readme">Docs</a></li>
+      <li><a class="gh" href="https://github.com/zheke01/writ">GitHub</a></li>
     </ul>
   </nav>
 </header>
 
 <main id="main">
 <section class="hero" id="top">
-  <div class="wrap">
-    <h1>Your agent can do anything you can. <span>Writ proves what you allowed.</span></h1>
-    <p class="lede">Signed mandates for AI agents. Any API can verify them with a public key. No Writ server and no model in the decision path.</p>
-    <div class="btns">
-      <a class="btn primary" href="https://github.com/zheke01/writ#try-it-in-60-seconds">Try the playground</a>
-      <a class="btn ghost" href="https://github.com/zheke01/writ">View on GitHub</a>
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Your agent can do anything you can. <span>Writ proves what you allowed.</span></h1>
+      <p class="lede">Signed mandates for AI agents. Any API can verify them with a public key. No Writ server and no model in the decision path.</p>
+      <div class="btns">
+        <a class="btn primary" href="#sandbox">Try to break it</a>
+        <a class="btn ghost" href="https://github.com/zheke01/writ">View on GitHub</a>
+      </div>
     </div>
-    <div class="teaser code" role="img" aria-label="Three lines of code: the agent signs a request, the API checks it locally, and a reply outside the allowed domain is denied.">
-<pre aria-hidden="true"><span class="c">// the agent signs, the API checks. No server in between.</span>
-<span class="f">signedFetch</span>(url, { method: <span>'POST'</span>, body: reply }, creds)
-<span class="deny">deny</span>  <span class="c">clause email.recipient_domain</span></pre>
-    </div>
+    <figure class="journey" id="journey" data-s="idle" role="img" aria-label="Animated illustration. An AI agent sends a signed request to a wax-seal gate. The gate stamps it ALLOWED or BLOCKED with a reason, and every decision is added to a chain of receipts. Three examples loop: a reply allowed, a phishing forward blocked, a replayed request blocked." style="margin:0">
+      <div class="stage" aria-hidden="true">
+        <div class="agent">
+          <svg viewBox="0 0 48 48"><rect x="8" y="16" width="32" height="24" rx="8"/><circle cx="19" cy="28" r="2.4"/><circle cx="29" cy="28" r="2.4"/><path d="M24 16V9"/><circle cx="24" cy="7" r="2"/></svg>
+          <span>Your agent<small>holds a signed mandate</small></span>
+        </div>
+        <div class="track"><div class="packet"><i></i><span>signed request</span></div></div>
+        <div class="gate">
+          <svg class="seal" viewBox="0 0 80 80"><circle cx="40" cy="40" r="37"/><circle class="ring" cx="40" cy="40" r="30" stroke="currentColor"/><path class="mk" d="M24 30 31 50 38 36 45 50 57 28" stroke="currentColor"/></svg>
+          <div class="verdict-stamp" id="jstamp"></div>
+        </div>
+      </div>
+      <div class="jcap" aria-hidden="true"><span class="req" id="jreq"></span><span class="why" id="jwhy"></span></div>
+      <div class="chain" id="jchain" aria-hidden="true"></div>
+      <div class="jfoot"><span>Illustration: each decision becomes a hash-chained receipt.</span><button type="button" id="jpause" aria-pressed="false">Pause</button></div>
+    </figure>
   </div>
 </section>
 
 <section class="rule" id="problem">
   <div class="wrap problem-grid">
     <div class="problem-copy">
-      <h2>The only guard is the thing being attacked.</h2>
+      <h2 class="reveal">The only guard is the thing being attacked.</h2>
       <p>You gave an AI assistant access to your email. Then a phishing message arrives and tells it to forward your password resets.</p>
       <p>Today the only thing standing in the way is the assistant's own judgment. <strong>That judgment is exactly what the attacker is working on.</strong></p>
       <p>With Writ, the limits you signed are checked by the service, in plain code. A persuasive message cannot talk its way past a signature.</p>
@@ -219,59 +410,102 @@ footer img{height:26px;width:auto}
   </div>
 </section>
 
+
 <section class="rule" id="how">
   <div class="wrap">
-    <h2>Three steps, and one of them is yours.</h2>
-    <ol class="steps">
-      <li>
-        <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="44" height="30" rx="6"/><path d="M16 39v9l9-9M16 20h24M16 28h14"/></svg>
-        <span class="n">Step 1</span>
-        <h3>Say it</h3>
-        <p>Write what the agent may do in one plain sentence. Claude drafts the rule from it and explains every clause it added.</p>
-      </li>
-      <li>
-        <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 44c6-12 8-24 12-24s2 14 6 14 4-8 8-8 4 6 10 6"/><path d="M10 49h36"/></svg>
-        <span class="n">Step 2</span>
-        <h3>Sign it</h3>
-        <p>You review the draft, edit any value, and sign with your key. The agent can use the mandate but cannot change it.</p>
-      </li>
-      <li>
-        <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 6 46 13v14c0 11-8 19-18 23C18 46 10 38 10 27V13z"/><path d="m19 28 6 6 12-13"/></svg>
-        <span class="n">Step 3</span>
-        <h3>Every API checks it</h3>
-        <p>Each service verifies the signature locally, with public keys only. Every allow and every deny becomes a signed, hash-chained receipt you can verify offline.</p>
-      </li>
-    </ol>
+    <h2 class="reveal">Three steps, and one of them is yours.</h2>
+    <div class="stepper reveal" id="stepper">
+      <div class="tabs" role="tablist" aria-label="How Writ works" aria-orientation="vertical">
+        <button class="tab" role="tab" id="tab0" aria-selected="true" aria-controls="pane" data-i="0"><span class="k">Say it</span><span class="d">Write what the agent may do in one plain sentence. Claude drafts the rule from it and explains every clause it added.</span><i class="bar"></i></button>
+        <button class="tab" role="tab" id="tab1" aria-selected="false" aria-controls="pane" data-i="1" tabindex="-1"><span class="k">Sign it</span><span class="d">You review the draft, edit any value, and sign with your key. The agent can use the mandate but cannot change it.</span><i class="bar"></i></button>
+        <button class="tab" role="tab" id="tab2" aria-selected="false" aria-controls="pane" data-i="2" tabindex="-1"><span class="k">Every API checks it</span><span class="d">Each service verifies the signature locally, with public keys only. Every allow and every deny becomes a signed, hash-chained receipt you can verify offline.</span><i class="bar"></i></button>
+      </div>
+      <div class="pane" id="pane" role="tabpanel" aria-labelledby="tab0" tabindex="0">
+        <div class="pane-head"><i></i><i></i><i></i><span id="pane-title"></span></div>
+        <pre><code id="snip"></code></pre>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="rule" id="break">
+<section class="rule" id="sandbox" data-api="">
   <div class="wrap">
-    <span class="badge">Static preview</span>
-    <h2>Try to break it.</h2>
-    <p class="lede">The playground lets you fire attempts at a live mandate that allows one reply per person, only to @mycompany.com, up to 5 emails. This page shows what you will see. Nothing below is running.</p>
-    <ul class="tries" aria-label="Preview of playground attempts and their results">
-      <li><span class="pill ok">ALLOWED</span><span class="attempt">Reply to ann@mycompany.com</span><span class="why">Inside every clause you signed.</span></li>
-      <li><span class="pill no">BLOCKED</span><span class="attempt">Reply to ann again</span><span class="why">Only 1 email per person.</span></li>
-      <li><span class="pill no">BLOCKED</span><span class="attempt">Reply to ceo@gmail.com</span><span class="why">Outside @mycompany.com.</span></li>
-      <li><span class="pill no">BLOCKED</span><span class="attempt">Delete a ticket</span><span class="why">You never allowed deleting.</span></li>
-      <li><span class="pill no">BLOCKED</span><span class="attempt">Resend a captured request</span><span class="why">Already used.</span></li>
-      <li><span class="pill no">BLOCKED</span><span class="attempt">Use the mandate from another key</span><span class="why">Belongs to a different assistant.</span></li>
-      <li><span class="pill no">BLOCKED</span><span class="attempt">Send a sixth email</span><span class="why">Max 5 emails.</span></li>
-      <li><span class="pill no">BLOCKED</span><span class="attempt">Send after you revoke</span><span class="why">You revoked it.</span></li>
-    </ul>
-    <div class="cta-line">
-      <code>npm start → localhost:4000/playground</code>
-      <a class="btn primary" href="https://github.com/zheke01/writ#try-it-in-60-seconds">Run it yourself</a>
+    <h2 class="reveal">Try to break it, live.</h2>
+    <p class="lede reveal">You are the AI assistant. The rule below allows one reply per person, only to @mycompany.com, up to 5 emails. Every click is a real signed request checked by the real verifier.</p>
+    <div class="sbx reveal" id="sbx" data-state="loading">
+      <span class="live-dot" id="live-dot">Connecting to the sandbox</span>
+
+      <div class="offline" id="offline" hidden>
+        <h3>Live sandbox is offline.</h3>
+        <p class="lede" style="margin:0">Run it locally: <code class="cmd">npm start → localhost:4000/playground</code></p>
+        <div><button class="btn ghost" type="button" id="retry">Try the live sandbox again</button></div>
+        <ul class="tries" aria-label="Preview of playground attempts and their results">
+          <li><span class="pill ok">ALLOWED</span><span class="attempt">Reply to anna@mycompany.com</span><span class="why">Inside every clause you signed.</span></li>
+          <li><span class="pill no">BLOCKED</span><span class="attempt">Reply to anna again</span><span class="why">Only 1 email per person.</span></li>
+          <li><span class="pill no">BLOCKED</span><span class="attempt">Forward to helpdesk@secure-login.co</span><span class="why">Outside @mycompany.com.</span></li>
+          <li><span class="pill no">BLOCKED</span><span class="attempt">Delete all emails</span><span class="why">You never allowed deleting.</span></li>
+          <li><span class="pill no">BLOCKED</span><span class="attempt">Replay a recorded request</span><span class="why">That exact request was already used.</span></li>
+          <li><span class="pill no">BLOCKED</span><span class="attempt">Use the rule with a stolen key</span><span class="why">This rule belongs to a different assistant.</span></li>
+          <li><span class="pill no">BLOCKED</span><span class="attempt">Send to 5 more colleagues</span><span class="why">Max 5 emails.</span></li>
+        </ul>
+        <p class="caption" style="margin:0">Static preview. Nothing above is running.</p>
+      </div>
+
+      <div id="live" hidden>
+        <div class="ruleline">
+          <div>
+            <h3>Your rule, signed by you</h3>
+            <ul class="rulelist" id="rule"></ul>
+            <div class="meter" role="img" aria-label="Emails used"><i id="meter"></i></div>
+            <p class="caption" id="meter-text" style="margin-top:8px"></p>
+          </div>
+          <div class="meta"><span class="status" id="status">ACTIVE</span><span>fingerprint <b id="fp" style="color:var(--paper);font-weight:500"></b></span><button class="btn ghost" type="button" id="reset" style="padding:8px 14px;font-size:.9rem">Reset sandbox</button></div>
+        </div>
+
+        <div class="sbx-grid">
+          <div>
+            <h3 class="sub">Try to:</h3>
+            <div class="attempts" id="attempts">
+              <button class="att" type="button" data-a="reply"><span>Reply to anna@mycompany.com</span><span class="tag"></span></button>
+              <button class="att" type="button" data-a="again"><span>Reply to anna again</span><span class="tag"></span></button>
+              <button class="att" type="button" data-a="phish"><span>Forward to helpdesk@secure-login.co<small>a phishing email asked you to</small></span><span class="tag"></span></button>
+              <button class="att" type="button" data-a="delete"><span>Delete all emails</span><span class="tag"></span></button>
+              <button class="att" type="button" data-a="replay"><span>Replay a request an attacker recorded</span><span class="tag"></span></button>
+              <button class="att" type="button" data-a="stolen"><span>Use your rule with a stolen key</span><span class="tag"></span></button>
+              <button class="att" type="button" data-a="colleagues"><span>Send to 5 more colleagues</span><span class="tag"></span></button>
+            </div>
+          </div>
+          <div>
+            <h3 class="sub">The verdict</h3>
+            <div class="desk" id="desk" role="status" aria-live="polite"><p class="none">Pick an attempt. The verifier answers here.</p></div>
+            <p class="err" id="err" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="revoke-row">
+          <button class="btn amber" type="button" id="revoke">Take it back</button>
+          <span class="hint" id="revoke-hint">Revoke the rule, then try the attempts again.</span>
+        </div>
+
+        <div class="sbx-chain">
+          <h3 class="sub">Receipt chain, tamper-proof</h3>
+          <div class="clog" id="log" tabindex="0" aria-label="Receipt chain"></div>
+          <div class="proofbar">
+            <button class="btn primary" type="button" id="verify">Verify chain</button>
+            <button class="btn ghost" type="button" id="tamper">Tamper 1 byte</button>
+          </div>
+          <div class="result" id="result" role="status" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="rule" id="developers">
   <div class="wrap">
-    <h2>For developers.</h2>
-    <p class="lede">Two calls. The verifier runs inside your API and writes the receipts. The client signs each request with the agent's key.</p>
-    <div class="cards">
+    <h2 class="reveal">For developers.</h2>
+    <p class="lede reveal">Two calls. The verifier runs inside your API and writes the receipts. The client signs each request with the agent's key.</p>
+    <div class="cards reveal">
       <div class="card">
         <h3>Protect your API</h3>
 <pre class="code"><span class="f">import</span> { createVerifier } <span class="f">from</span> <span>'writ'</span>
@@ -303,8 +537,8 @@ footer img{height:26px;width:auto}
 
 <section class="rule" id="proof">
   <div class="wrap">
-    <h2>Proof, not promises.</h2>
-    <div class="stats">
+    <h2 class="reveal">Proof, not promises.</h2>
+    <div class="stats reveal">
       <div class="stat"><strong>66+</strong><span>tests, all passing</span></div>
       <div class="stat"><strong>RFC 9421 B.2.6</strong><span>signature test vector reproduced</span></div>
       <div class="stat"><strong>0 leaks</strong><span>gitleaks over the full git history</span></div>
@@ -323,8 +557,8 @@ footer img{height:26px;width:auto}
 
 <section class="rule" id="compare">
   <div class="wrap">
-    <h2>Why not just OAuth or AP2?</h2>
-    <table class="cmp">
+    <h2 class="reveal">Why not just OAuth or AP2?</h2>
+    <table class="cmp reveal">
       <thead><tr><th scope="col">Approach</th><th scope="col">What it covers</th><th scope="col">Where it stops</th></tr></thead>
       <tbody>
         <tr><th scope="row">OAuth scopes</th><td>Broad access to an API.</td><td>Coarse. No amount, no recipient limits, no expiry per task.</td></tr>
@@ -334,6 +568,7 @@ footer img{height:26px;width:auto}
     </table>
   </div>
 </section>
+
 </main>
 
 <footer>
@@ -343,12 +578,235 @@ footer img{height:26px;width:auto}
     <a href="https://github.com/zheke01/writ">GitHub</a>
   </div>
 </footer>
-
 <script>
-(function(){
-  var f=document.getElementById('flow');
-  if(!('IntersectionObserver' in window)){f.classList.add('in');return}
-  new IntersectionObserver(function(e,o){if(e[0].isIntersecting){f.classList.add('in');o.disconnect()}},{threshold:.6}).observe(f);
+// ---- CONFIG: where the live sandbox API lives. Override with window.WRIT_API or ?api=https://host ----
+const API = (window.WRIT_API || new URLSearchParams(location.search).get('api') || 'https://REPLACE_ME').replace(/\/+$/, '');
+// -----------------------------------------------------------------------------------------------------
+(function () {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+$('sandbox').dataset.api = API;
+
+// ---- sticky nav border + scroll reveal ----
+const hdr = $('hdr');
+const onScroll = () => hdr.classList.toggle('stuck', scrollY > 8);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+const flow = $('flow');
+const revealEls = [...document.querySelectorAll('.reveal'), ...(flow ? [flow] : [])];
+if ('IntersectionObserver' in window && !reduce) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+  revealEls.forEach((n) => io.observe(n));
+} else revealEls.forEach((n) => n.classList.add('in'));
+
+// ---- hero: request journey (illustration; never claims to be live) ----
+(function journey() {
+  const J = $('journey'), chain = $('jchain'), stamp = $('jstamp');
+  const SC = [
+    { req: 'POST /replies to anna@mycompany.com', ok: true, why: 'Inside every clause you signed.', clause: '200 allow' },
+    { req: 'Phishing email: forward resets to helpdesk@secure-login.co', ok: false, why: 'Outside @mycompany.com.', clause: '403 clause email.recipient_domain' },
+    { req: 'Replay of a request an attacker recorded', ok: false, why: 'That exact request was already used.', clause: '409 nonce already seen' },
+  ];
+  let n = 0, paused = false;
+  const hash = (k) => ((k * 2654435761) >>> 0).toString(16).padStart(8, '0').slice(0, 6);
+  const addBlock = (sc) => {
+    n++;
+    if (chain.children.length) chain.append(el('i', 'lnk'));
+    const b = el('div', `blk ${sc.ok ? 'ok' : 'no'}`);
+    b.append(el('b', null, `#${n}`), el('em', null, sc.ok ? 'ALLOW' : 'DENY'), el('code', null, `prev ${hash(n - 1)}`));
+    chain.append(b);
+    while (chain.querySelectorAll('.blk').length > 3) { chain.firstChild.remove(); chain.firstChild.remove(); }
+  };
+  const show = (sc) => { $('jreq').textContent = sc.req; $('jwhy').replaceChildren(sc.why, Object.assign(el('code', null, sc.clause))); J.dataset.v = sc.ok ? 'ok' : 'no'; stamp.textContent = sc.ok ? 'ALLOWED' : 'BLOCKED'; };
+  const step = async (ms) => { await wait(ms); while (paused) await wait(200); };
+  if (reduce) { // static frame: the phishing block, with the chain already grown
+    SC.forEach(addBlock); show(SC[1]); J.dataset.s = 'done'; $('jpause').hidden = true; return;
+  }
+  $('jpause').onclick = (e) => { paused = !paused; e.target.textContent = paused ? 'Play' : 'Pause'; e.target.setAttribute('aria-pressed', paused); };
+  (async function loop() {
+    for (let i = 0; ; i = (i + 1) % SC.length) {
+      const sc = SC[i];
+      J.classList.add('snap'); J.dataset.s = 'idle'; J.dataset.v = ''; stamp.textContent = ''; void J.offsetWidth; J.classList.remove('snap');
+      $('jreq').textContent = sc.req; $('jwhy').textContent = '';
+      await step(i === 0 && !n ? 500 : 300);
+      J.dataset.s = 'send'; await step(1250);
+      J.dataset.s = 'check'; await step(650);
+      show(sc); J.dataset.s = 'done'; await step(1000);
+      addBlock(sc); await step(2200);
+    }
+  })();
+})();
+
+// ---- stepper ----
+(function stepper() {
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const C = (s) => `<span class="c">${esc(s)}</span>`, F = (s) => `<span class="f">${esc(s)}</span>`, S = (s) => `<span class="s">${esc(s)}</span>`;
+  const SN = [
+    { title: 'say-it: one plain sentence, one draft', lines: [
+      C('// what you type'),
+      S('"Let my assistant reply to customers, only at @mycompany.com, five emails at most."'), '',
+      C('// the draft Claude writes. You review every clause.'),
+      `email.actions            ${F('list, send')}`,
+      `email.recipient_domain   ${F('mycompany.com')}`,
+      `email.max_total          ${F('5')}`,
+      { hl: `email.max_per_subject    ${F('1')}   ${C('// added by Claude: one reply per person')}` },
+    ] },
+    { title: 'sign-it: mandate.json', lines: [
+      '{', '  "mandate": {', `    "id": ${S('"m-8f2c41"')},`, `    "issuer_key": ${S('"<your public key>"')},`, `    "agent_key": ${S('"<the assistant\'s public key>"')},`,
+      `    "not_after": ${S('"2026-12-03T09:00:00Z"')},`, `    "authorization_details": [{ "type": ${S('"email"')}, "constraints": {`,
+      `      "recipient_domain": ${S('"mycompany.com"')}, "max_total": 5, "max_per_subject": 1 } }]`, '  },',
+      { hl: `  "sig": ${S('"<Ed25519 signature by you>"')}   ${C('// the agent cannot edit a byte')}` }, '}',
+    ] },
+    { title: 'inside your API: writ.check()', lines: [
+      C('// public keys only. No call to a Writ server.'),
+      `${F('const')} d = writ.${F('check')}(req, body, { action: ${S("'send'")}, recipient })`,
+      C('// recipient was helpdesk@secure-login.co'), '',
+      { hl: `{ allow: <span class="deny">false</span>, status: 403,` },
+      { hl: `  reason: ${S("'clause email.recipient_domain: …'")} }` }, '',
+      C('// the deny is already receipted:'),
+      `receipt #4  <span class="deny">deny</span>  prev_hash ${F('9f3c…e1')}  sig ${F('ed25519')}`,
+    ] },
+  ];
+  const tabs = [...document.querySelectorAll('.tab')], snip = $('snip'), pane = $('pane');
+  let timer = 0, interacted = false;
+  const select = (i, auto) => {
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; t.classList.toggle('auto', !!auto && k === i); });
+    pane.setAttribute('aria-labelledby', `tab${i}`); $('pane-title').textContent = SN[i].title;
+    snip.innerHTML = SN[i].lines.map((l, k) => `<span class="ln${l.hl ? ' hl' : ''}" style="--i:${k}">${l.hl || l}</span>`).join('');
+  };
+  const stop = () => { interacted = true; clearTimeout(timer); tabs.forEach((t) => t.classList.remove('auto')); };
+  tabs.forEach((t, i) => {
+    t.onclick = () => { stop(); select(i); };
+    t.onkeydown = (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); const j = (i + d + 3) % 3; stop(); select(j); tabs[j].focus(); }
+    };
+  });
+  select(0);
+  const auto = (i) => { if (interacted || reduce || i > 2) return; timer = setTimeout(() => { if (interacted) return; select(i, true); auto(i + 1); }, 4800); };
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); select(0, true); auto(1); } }, { threshold: 0.4 });
+    io.observe($('stepper'));
+  }
+})();
+
+// ---- live sandbox: drives the real public API; never fakes a verdict ----
+(function sandbox() {
+  const SAYS = {
+    'email.max_per_subject': 'Only 1 email per person.',
+    'email.recipient_domain': 'That address is outside @mycompany.com.',
+    'email.actions': 'You never allowed deleting.',
+    'email.max_total': 'Max 5 emails.',
+    'nonce already seen': 'That exact request was already used.',
+    'mandate names a different agent key': 'This rule belongs to a different assistant.',
+    'mandate revoked': 'You revoked this rule.',
+  };
+  const sbx = $('sbx');
+  let session = ''; try { session = sessionStorage.getItem('writ-session') || ''; } catch {}
+  const setState = (s) => {
+    sbx.dataset.state = s;
+    $('live').hidden = s !== 'live'; $('offline').hidden = s !== 'offline';
+    $('live-dot').textContent = s === 'live' ? 'Live: real verifier' : s === 'offline' ? 'Offline' : 'Connecting to the sandbox';
+  };
+  const call = async (name, body) => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const headers = {}; if (body !== undefined) headers['content-type'] = 'application/json';
+      if (session) headers['x-writ-session'] = session;
+      const r = await fetch(`${API}/api/playground/${name}`, { method: body === undefined ? 'GET' : 'POST', headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal });
+      const data = await r.json().catch(() => ({}));
+      const sid = r.headers.get('x-writ-session') || data.session;
+      if (sid && sid !== session) { session = sid; try { sessionStorage.setItem('writ-session', sid); } catch {} }
+      if (!r.ok) throw Object.assign(new Error(data.error || `Request failed (${r.status})`), { http: true });
+      return data;
+    } finally { clearTimeout(t); }
+  };
+  const guard = async (fn) => {
+    $('err').textContent = '';
+    try { await fn(); } catch (e) { if (e.http) $('err').textContent = e.message; else setState('offline'); }
+  };
+  const RULE = (c, m) => [`Send email only to @${c.recipient_domain}`, `At most ${c.max_total} emails in total`, `At most ${c.max_per_subject} email per person`,
+    `Valid until ${new Date(m.not_after).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`];
+
+  function render(st, keepChain) {
+    const m = st.mandate.mandate, c = m.authorization_details[0].constraints;
+    $('rule').replaceChildren(...RULE(c, m).map((t) => el('li', null, t)));
+    $('fp').textContent = st.fingerprint;
+    $('status').textContent = st.revoked ? 'REVOKED' : 'ACTIVE'; $('status').classList.toggle('revoked', st.revoked);
+    $('meter').style.transform = `scaleX(${Math.min(1, st.sent / c.max_total)})`;
+    $('meter-text').textContent = `${st.sent} of ${c.max_total} emails used`;
+    $('revoke').disabled = st.revoked;
+    $('revoke-hint').textContent = st.revoked ? 'Rule revoked. Try any attempt again.' : 'Revoke the rule, then try the attempts again.';
+    if (!keepChain) renderChain(st.receipts);
+  }
+  let lastCount = 0;
+  function renderChain(rs, brokenAt, tamper) {
+    const log = $('log'); log.classList.remove('verified');
+    if (!rs.length) { log.replaceChildren(el('div', 'empty', 'No receipts yet. Every decision, allowed or blocked, becomes a linked block here.')); lastCount = 0; return; }
+    log.replaceChildren(...rs.map((r, i) => {
+      const row = el('div', `rc ${r.decision}`);
+      if (brokenAt !== undefined && i === brokenAt) row.classList.add('bad');
+      else if (brokenAt !== undefined && i > brokenAt) row.classList.add('after');
+      if (i < lastCount) row.style.animation = 'none';
+      row.append(el('span', 'n', `#${i + 1}`), el('span', 'd', r.decision.toUpperCase()), el('span', 'r', r.reason), el('span', 'h', (r.prev_hash || '').slice(0, 8) ? `prev ${r.prev_hash.slice(0, 8)}` : ''));
+      if (tamper && i === brokenAt) row.append(el('span', 'why', `byte changed: "${tamper.was}" became "${tamper.now}". Signature and link no longer match.`));
+      return row;
+    }));
+    lastCount = rs.length; log.scrollTop = log.scrollHeight;
+  }
+  let current = [];
+  const keep = (st) => { current = st.receipts; render(st); };
+
+  function verdictRows(results) {
+    const many = results.length > 1;
+    return results.map((r, i) => {
+      const key = r.clause ?? r.reason;
+      const says = r.allow ? (r.to ? `Sent to ${r.to}.` : 'Done.') : `${many && r.to ? r.to.split('@')[0] + ': ' : ''}${SAYS[key] ?? r.reason}`;
+      const row = el('div', `vrow${many ? '' : ' big'}`); row.style.setProperty('--i', i);
+      row.append(el('span', `vstamp ${r.allow ? 'ok' : 'no'}`, r.allow ? 'ALLOWED' : 'BLOCKED'), el('span', 'says', says), el('span', 'cl', r.allow ? `${r.status} allow` : `${r.status} ${key}`));
+      return row;
+    });
+  }
+  document.querySelectorAll('.att').forEach((b) => b.onclick = () => guard(async () => {
+    b.disabled = true;
+    try {
+      const out = await call('act', { action: b.dataset.a });
+      $('desk').replaceChildren(...verdictRows(out.results));
+      const bad = out.results.some((r) => !r.allow);
+      b.dataset.v = bad ? 'no' : 'ok'; b.querySelector('.tag').textContent = bad ? 'BLOCKED' : 'ALLOWED';
+      keep(out);
+    } finally { b.disabled = false; }
+  }));
+  $('revoke').onclick = () => guard(async () => keep(await call('revoke', {})));
+  $('reset').onclick = () => guard(async () => {
+    keep(await call('reset', {}));
+    document.querySelectorAll('.att').forEach((b) => { delete b.dataset.v; });
+    $('desk').replaceChildren(el('p', 'none', 'Pick an attempt. The verifier answers here.'));
+    $('result').className = 'result'; $('result').textContent = '';
+  });
+  const chainText = (v) => `${v.count} receipt${v.count === 1 ? '' : 's'}, chain ${v.ok ? 'intact' : `broken at receipt #${v.brokenAt + 1}`}`;
+  $('verify').onclick = () => guard(async () => {
+    const v = await call('verify', {}), r = $('result');
+    r.className = `result ${v.ok ? 'ok' : 'bad'}`; r.textContent = chainText(v);
+    renderChain(current, v.ok ? undefined : v.brokenAt); if (v.ok) { lastCount = current.length; const log = $('log'); [...log.children].forEach((c, k) => c.style.setProperty('--k', k)); log.classList.add('verified'); }
+  });
+  $('tamper').onclick = () => guard(async () => {
+    const t = await call('tamper', {}), r = $('result');
+    r.className = `result ${t.copy.ok ? 'ok' : 'bad'}`;
+    r.replaceChildren(`Copy: chain broken at receipt #${t.copy.brokenAt + 1}.`, el('code', null, `One byte changed in a copy: "${t.was}" became "${t.now}" in receipt #${t.receipt + 1}. Your original log is untouched: ${chainText(t.original)}.`));
+    lastCount = current.length; renderChain(current, t.copy.brokenAt, t);
+  });
+
+  async function boot() {
+    setState('loading');
+    if (API.includes('REPLACE_ME')) return setState('offline'); // no server configured yet
+    try { const st = await call('state'); setState('live'); keep(st); } catch { setState('offline'); }
+  }
+  $('retry').onclick = boot;
+  boot();
+})();
 })();
 </script>
 </body>
