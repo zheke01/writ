@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writ</title>
+<style>
+  :root {
+    --bg: #0c0f15; --panel: #151a23; --well: #0a0d13; --line: #262e3c;
+    --text: #e9ecf3; --muted: #8e98ad; --accent: #8db4ff;
+    --allow: #3fd38f; --deny: #ff6b6b; --edit: #f5c451; --revoke: #f0a35e;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 36px 28px 72px; }
+  h1 { margin: 0; font-size: 30px; letter-spacing: .01em; }
+  .sub { margin: 4px 0 28px; color: var(--muted); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
+  h2 { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); font-weight: 600; }
+  textarea { width: 100%; min-height: 78px; resize: vertical; background: var(--well); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font: inherit; }
+  textarea:focus, input.c:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { font: inherit; font-weight: 600; background: var(--accent); color: #0b1020; border: 0;
+    border-radius: 8px; padding: 9px 18px; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.danger { background: transparent; color: var(--deny); border: 1px solid #5b2a31; }
+  button:disabled { opacity: .4; cursor: default; }
+  .row { display: flex; gap: 12px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .fp { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .err { color: var(--deny); font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
+  .err:empty { display: none; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .constraint { display: flex; align-items: center; gap: 10px; margin: 3px 0; flex-wrap: wrap; }
+  .constraint > span { color: var(--muted); font-family: var(--mono); font-size: 13px; min-width: 150px; }
+  input.c { background: var(--well); color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+    padding: 5px 9px; font: 13px var(--mono); width: 230px; }
+  input.c.edited { border-color: var(--edit); box-shadow: 0 0 0 1px var(--edit); }
+  .tag { display: none; font-size: 11px; font-weight: 600; color: #1d1600; background: var(--edit); border-radius: 4px; padding: 1px 7px; }
+  .edited + .tag { display: inline-block; }
+  ul.explain { margin: 0; padding-left: 20px; color: var(--text); }
+  ul.explain li { margin: 4px 0; }
+  .muted { color: var(--muted); }
+  .timeline { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .col { background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+    height: 360px; overflow-y: auto; }
+  h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
+  .col:empty::before { content: attr(data-empty); color: var(--muted); font-size: 14px; }
+  .entry { font-size: 14px; padding: 7px 10px; margin: 6px 0; border-radius: 6px; background: #121722; word-break: break-word; }
+  .entry.tool { color: var(--accent); font-family: var(--mono); font-size: 12.5px; }
+  .entry.result { color: var(--muted); font-family: var(--mono); font-size: 12.5px; }
+  .entry.deny { color: var(--deny); font-family: var(--mono); font-size: 12.5px; background: #2a1419; }
+  .receipt { border-left: 3px solid var(--line); }
+  .receipt.allow { border-left-color: var(--allow); }
+  .receipt.deny { border-left-color: var(--deny); background: #2a1419; }
+  .receipt.revoke { border-left-color: var(--revoke); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; border-radius: 4px; padding: 1px 7px; margin-right: 8px; }
+  .allow .badge { background: var(--allow); color: #05210f; }
+  .deny .badge { background: var(--deny); color: #2b0508; }
+  .revoke .badge { background: var(--revoke); color: #2a1600; }
+  .reason { font-family: var(--mono); font-size: 12.5px; margin-top: 4px; color: var(--text); }
+  .when { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .revoke-result { color: var(--muted); font-size: 14px; }
+  @media (max-width: 760px) { .timeline { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Writ</h1>
+    <p class="sub">Signed mandates for AI agents</p>
+  </header>
+
+  <section>
+    <h2>1. Intent</h2>
+    <textarea id="intent" aria-label="Intent"></textarea>
+    <div class="row">
+      <button id="compile">Compile</button>
+    </div>
+    <div class="err" id="compile-err"></div>
+  </section>
+
+  <section>
+    <h2>2. Policy</h2>
+    <table>
+      <thead><tr><th>type</th><th>actions</th><th>location</th><th>constraints</th></tr></thead>
+      <tbody id="policy-body"></tbody>
+    </table>
+    <p class="muted" style="margin: 16px 0 6px; font-size: 13px;">Claude inferred:</p>
+    <ul class="explain" id="explain"></ul>
+    <div class="row">
+      <button id="sign" disabled>Sign mandate</button>
+      <span class="fp" id="fingerprint"></span>
+    </div>
+    <div class="err" id="sign-err"></div>
+  </section>
+
+  <section>
+    <h2>3. Run</h2>
+    <div class="row" style="margin-top: 0;">
+      <button id="run" disabled>Run agent</button>
+    </div>
+    <div class="err" id="run-err"></div>
+    <div class="timeline" style="margin-top: 16px;">
+      <div><h3>Agent</h3><div class="col" id="agent" data-empty="The agent has not run yet."></div></div>
+      <div><h3>Services</h3><div class="col" id="receipts" data-empty="No receipts yet."></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Revoke</h2>
+    <div class="row" style="margin-top: 0;">
+      <button id="revoke" class="danger" disabled>Revoke mandate</button>
+      <span class="revoke-result" id="revoke-result"></span>
+    </div>
+    <div class="err" id="revoke-err"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const DEFAULT_INTENT = "Triage this week's support inbox. Reply only to customers on @acme-customer.com, max 10 replies, max 1 per customer, until 18:00 today. Read-only on the CRM.";
+let draft = null;              // { mandate, explanation }
+let edits = new Set();         // "detailIndex:constraint" keys the user changed
+let fingerprint = null;        // set once the current mandate is signed
+let running = false;
+
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const short = (v) => JSON.stringify(v).slice(0, 240);
+const showErr = (id, msg) => { $(id).textContent = msg || ''; };
+const setBusy = (btn, busy, label) => { $(btn).disabled = busy; $(btn).textContent = label; };
+
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `request failed (${r.status})`);
+  return data;
+}
+
+function updateButtons() {
+  $('sign').disabled = !draft;
+  $('run').disabled = !fingerprint || running;
+  $('revoke').disabled = !fingerprint;
+  $('fingerprint').textContent = fingerprint ? `mandate fingerprint ${fingerprint}` : '';
+}
+
+function constraintRow(detail, i, key, value) {
+  const id = `${i}:${key}`;
+  const isWindow = key === 'time_window';
+  const row = el('div', 'constraint');
+  row.append(el('span', null, key));
+  const input = el('input', 'c');
+  input.type = typeof value === 'number' ? 'number' : 'text';
+  input.value = isWindow ? value.until : value;
+  input.setAttribute('aria-label', key);
+  if (edits.has(id)) input.classList.add('edited');
+  input.addEventListener('input', () => {
+    const v = input.type === 'number' ? (input.value === '' ? null : Number(input.value)) : input.value;
+    detail.constraints[key] = isWindow ? { until: input.value } : v;
+    edits.add(id);
+    input.classList.add('edited');
+    fingerprint = null; // any change invalidates the signature
+    updateButtons();
+  });
+  row.append(input, el('span', 'tag', 'edited by you'));
+  return row;
+}
+
+function renderPolicy() {
+  const body = $('policy-body');
+  body.textContent = '';
+  draft.mandate.authorization_details.forEach((d, i) => {
+    const tr = el('tr');
+    tr.append(el('td', 'mono', d.type), el('td', null, d.actions.join(', ')), el('td', 'mono', d.locations.join(', ')));
+    const td = el('td');
+    const entries = Object.entries(d.constraints ?? {});
+    if (!entries.length) td.append(el('span', 'muted', 'none'));
+    for (const [key, value] of entries) td.append(constraintRow(d, i, key, value));
+    tr.append(td);
+    body.append(tr);
+  });
+  const ul = $('explain');
+  ul.textContent = '';
+  for (const s of draft.explanation) ul.append(el('li', null, s));
+}
+
+function addAgentEntry(ev) {
+  const col = $('agent');
+  if (ev.kind === 'tool') col.append(el('div', 'entry tool', `-> ${ev.name} ${short(ev.input)}`));
+  else if (ev.kind === 'result') {
+    const denied = ev.status >= 400 || ev.json?.decision === 'deny';
+    col.append(el('div', denied ? 'entry deny' : 'entry result', `<- ${ev.name} ${ev.status} ${short(ev.json)}`));
+  } else if (ev.kind === 'text') col.append(el('div', 'entry', ev.text));
+  else if (ev.kind === 'error') col.append(el('div', 'entry deny', ev.reason));
+  col.scrollTop = col.scrollHeight;
+}
+
+function addReceipt({ service, receipt: r }) {
+  const cls = r.decision === 'allow' ? 'allow' : r.decision === 'deny' ? 'deny' : 'revoke';
+  const label = r.decision === 'allow' ? 'ALLOW' : r.decision === 'deny' ? 'DENY' : 'REVOKE';
+  const node = el('div', `entry receipt ${cls}`);
+  const head = el('div');
+  const badge = el('span', 'badge', label);
+  head.append(badge, el('span', null, service), el('span', 'when', `  ${r.ts.slice(11, 19)}`));
+  node.append(head, el('div', 'reason', r.reason));
+  const col = $('receipts');
+  col.append(node);
+  col.scrollTop = col.scrollHeight;
+}
+
+$('compile').onclick = async () => {
+  setBusy('compile', true, 'Compiling...');
+  showErr('compile-err', '');
+  try {
+    draft = await api('/compile', { intent: $('intent').value });
+    edits = new Set();
+    fingerprint = null;
+    renderPolicy();
+    showErr('sign-err', '');
+  } catch (e) {
+    showErr('compile-err', e.message);
+  } finally {
+    setBusy('compile', false, 'Compile');
+    updateButtons();
+  }
+};
+
+$('sign').onclick = async () => {
+  setBusy('sign', true, 'Signing...');
+  showErr('sign-err', '');
+  try {
+    fingerprint = (await api('/sign', { mandate: draft.mandate })).fingerprint;
+  } catch (e) {
+    showErr('sign-err', e.message);
+  } finally {
+    setBusy('sign', false, 'Sign mandate');
+    updateButtons();
+  }
+};
+
+$('run').onclick = async () => {
+  running = true;
+  setBusy('run', true, 'Running...');
+  showErr('run-err', '');
+  updateButtons();
+  try {
+    await api('/run', { intent: $('intent').value });
+  } catch (e) {
+    running = false;
+    showErr('run-err', e.message);
+    setBusy('run', false, 'Run agent');
+    updateButtons();
+  }
+};
+
+$('revoke').onclick = async () => {
+  setBusy('revoke', true, 'Revoking...');
+  showErr('revoke-err', '');
+  try {
+    const r = await api('/revoke');
+    $('revoke-result').textContent = Object.entries(r.results)
+      .map(([s, x]) => `${s}: ${x.status === 200 ? 'accepted' : `rejected (${x.status}) ${x.body.error ?? ''}`}`)
+      .join('  |  ');
+  } catch (e) {
+    showErr('revoke-err', e.message);
+  } finally {
+    setBusy('revoke', false, 'Revoke mandate');
+  }
+};
+
+const events = new EventSource('/events');
+events.onopen = () => { // the server replays its full log on every connect, so start from empty
+  $('agent').querySelectorAll('.entry').forEach(n => n.remove());
+  $('receipts').querySelectorAll('.entry').forEach(n => n.remove());
+};
+events.onmessage = (m) => {
+  const ev = JSON.parse(m.data);
+  if (ev.kind === 'done') {
+    running = false;
+    setBusy('run', false, 'Run agent');
+    updateButtons();
+  } else if (ev.kind === 'receipt') addReceipt(ev);
+  else addAgentEntry(ev);
+};
+
+$('intent').value = DEFAULT_INTENT;
+fetch('/mandate').then(r => r.json()).then(data => {
+  if (!data.signed) return;
+  draft = { mandate: data.signed.mandate, explanation: [] };
+  fingerprint = data.fingerprint;
+  renderPolicy();
+  updateButtons();
+}).catch(() => {});
+updateButtons();
+</script>
+</body>
+</html>
